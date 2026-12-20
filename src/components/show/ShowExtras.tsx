@@ -4,15 +4,21 @@ import { useRouter } from 'next/navigation';
 
 export function Countdown({ to }: { to: string }) {
   const target = new Date(to).getTime();
-  const [left, setLeft] = useState(() => Math.max(0, target - Date.now()));
-  useEffect(() => { const t = setInterval(() => setLeft(Math.max(0, target - Date.now())), 1000); return () => clearInterval(t); }, [target]);
-  const s = Math.floor(left / 1000);
+  // Starts empty and fills in after the page loads, so the server and browser render the same thing.
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setLeft(Math.max(0, target - Date.now()));
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [target]);
+  const s = Math.floor((left ?? 0) / 1000);
   const parts: Array<[number, string]> = [[Math.floor(s / 86400), 'days'], [Math.floor((s % 86400) / 3600), 'hrs'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 'sec']];
   return (
     <div role="timer" aria-label={`Starts in ${parts[0][0]} days ${parts[1][0]} hours ${parts[2][0]} minutes`} className="flex gap-2.5">
       {parts.map(([v, l]) => (
         <div key={l} className="glass flex w-[64px] flex-col items-center rounded-[18px] bg-white/75 py-2.5 sm:w-[74px]">
-          <span className="num text-[26px] font-bold leading-tight sm:text-[30px]">{String(v).padStart(2, '0')}</span>
+          <span className="num text-[26px] font-bold leading-tight sm:text-[30px]">{left === null ? '--' : String(v).padStart(2, '0')}</span>
           <span className="text-xs font-semibold uppercase tracking-wider text-slate">{l}</span>
         </div>
       ))}
