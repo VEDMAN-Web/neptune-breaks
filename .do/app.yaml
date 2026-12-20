@@ -1,0 +1,25 @@
+# DigitalOcean App Platform spec. Create with: doctl apps create --spec .do/app.yaml
+# Needs a DigitalOcean Managed MongoDB cluster; put its connection string in MONGODB_URI.
+name: neptune-breaks
+region: sfo
+services:
+  - name: web
+    dockerfile_path: Dockerfile
+    github:
+      repo: VEDMAN-Web/neptune-breaks
+      branch: main
+      deploy_on_push: true
+    http_port: 8080
+    instance_count: 1          # must stay 1: auction timers live in this process
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /rules
+    envs:
+      - { key: MONGODB_URI, scope: RUN_TIME, type: SECRET }
+      - { key: MONGODB_DB, scope: RUN_TIME, value: neptune }
+      - { key: PUBLIC_URL, scope: RUN_TIME, value: ${APP_URL} }
+      - { key: STRIPE_SECRET_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: RESEND_API_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: EMAIL_FROM, scope: RUN_TIME, value: "Neptune Breaks <no-reply@neptunebreaks.com>" }
+      - { key: SHIPPING_PER_SHOW_CENTS, scope: RUN_TIME, value: "600" }
+      - { key: NEW_ACCOUNT_LIMIT_CENTS, scope: RUN_TIME, value: "50000" }
