@@ -20,6 +20,7 @@ export function JoinFlow({ start, needCard, returnTo, onDone, mode = 'join' }: {
   const [step, setStep] = useState<Step>(first);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [testCode, setTestCode] = useState('');
   const [username, setUsername] = useState('');
   const [dob, setDob] = useState('');
   const [agree, setAgree] = useState(false);
@@ -44,7 +45,7 @@ export function JoinFlow({ start, needCard, returnTo, onDone, mode = 'join' }: {
     const r = await post('/api/auth/code', { email });
     setBusy(false);
     if (!r.ok) return setErr(r.message);
-    setStep('code'); setCode(''); setWait(30);
+    setStep('code'); setCode(''); setWait(30); setTestCode(r.testCode ?? '');
   }
 
   async function verify(value: string) {
@@ -93,6 +94,7 @@ export function JoinFlow({ start, needCard, returnTo, onDone, mode = 'join' }: {
         <div className="pop flex flex-col gap-3">
           <h2 className="text-[26px] font-bold">Check your email</h2>
           <p className="-mt-1 text-sm text-slate">We sent a code to <b className="text-ink">{email}</b></p>
+          {testCode && <p className="rounded-xl bg-amber-100 px-3 py-2 text-sm">Test server, no email sent. Your code is <b className="num">{testCode}</b></p>}
           <label htmlFor="otp" className="text-[13px] font-semibold">6-digit code</label>
           <div className="relative">
             <input id="otp" ref={codeRef} value={code} inputMode="numeric" autoComplete="one-time-code" maxLength={6} aria-describedby="otp-help"

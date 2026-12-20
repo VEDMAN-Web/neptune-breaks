@@ -13,12 +13,14 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 export const normEmail = (e: string) => e.trim().toLowerCase();
 
 /** Creates a 6-digit code and sends it. Without an email service it goes to the server log. */
-export async function sendCode(email: string): Promise<void> {
+/** Returns the code so a test server (SHOW_TEST_CODES=1, no email key) can show it on screen. */
+export async function sendCode(email: string): Promise<string> {
   const c = await cols();
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
   await c.codes.deleteMany({ email });
   await c.codes.insertOne({ email, hash: sha(email + ':' + code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000), tries: 0 });
   await sendEmail(email, `Your Neptune Breaks code is ${code}`, `Your sign-in code is ${code}. It works for ${CODE_MINUTES} minutes.`);
+  return code;
 }
 
 export type VerifyResult = { ok: true; user: User; isNew: boolean } | { ok: false; message: string };
@@ -57,7 +59,7 @@ export async function createSession(userId: ObjectId): Promise<string> {
 
 export const sessionCookie = (token: string) => ({
   name: SESSION_COOKIE, value: token, httpOnly: true, sameSite: 'lax' as const, path: '/',
-  secure: process.env.NODE_ENV === 'production', maxAge: SESSION_DAYS * 86_400,
+  secure: (process.env.PUBLIC_URL ?? '').startsWith('https:'), maxAge: SESSION_DAYS * 86_400,
 });
 
 export async function userFromToken(token: string | undefined | null): Promise<User | null> {
