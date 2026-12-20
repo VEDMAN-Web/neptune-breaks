@@ -6,6 +6,7 @@ import { usd } from '@/lib/money';
 import { clock } from '@/lib/clock';
 import { JoinFlow } from '@/components/JoinFlow';
 import { Logo } from '@/components/Logo';
+import { WatchVideo } from './Video';
 
 type Pending = { event: string; data: Record<string, unknown> } | null;
 
@@ -18,6 +19,8 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
   const [maxValue, setMaxValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [spotsOpen, setSpotsOpen] = useState(false);
+  const [videoOn, setVideoOn] = useState(false);
+  const [videoSetUp, setVideoSetUp] = useState(false);
 
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 250); return () => clearInterval(t); }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast, setToast]);
@@ -111,7 +114,7 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
           {/* stage + bid */}
           <section className="order-1 flex flex-col gap-3 lg:order-2">
             <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[26px] border border-white/90 bg-ink shadow-[0_30px_70px_-40px_rgba(76,60,170,.6)] sm:aspect-[16/10]">
-              {/* Daily.co video goes here in the video phase. Until then: the studio, the box and the spot up now. */}
+              {/* Until the host's camera is on: the studio, the box and the spot up now. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/site/studio.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/20" />
@@ -122,7 +125,8 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
                     <span><span className="block text-[clamp(28px,4vw,52px)] leading-none">{spot.key}</span><span className="mt-1 block text-xs tracking-widest opacity-90 sm:text-sm">{spot.name.toUpperCase()}</span></span>
                   </div>
                 : cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={cover} alt="" className="absolute right-[5%] top-1/2 w-[48%] -translate-y-1/2 rounded-2xl border-4 border-white/70 shadow-2xl" />}
-              <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold text-slate">Video connects in the next phase</span>
+              <WatchVideo showId={showId} live={show.status === 'live'} onPlaying={setVideoOn} onSetUp={setVideoSetUp} />
+              {videoSetUp && !videoOn && show.status === 'live' && <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold text-slate">Waiting for the host’s camera</span>}
               {show.status !== 'live' && (
                 <div className="absolute inset-0 grid place-items-center bg-white/55 backdrop-blur-sm">
                   <p className="text-xl font-bold">{show.status === 'ended' ? 'This show has ended' : 'The show starts soon'}</p>

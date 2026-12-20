@@ -26,21 +26,23 @@ npm run e2e         # a whole show against the running server (log at /tmp/nb.lo
 npm run simulate    # 8 bots bidding on one spot at once
 ```
 
-## What is built (phase 1)
+## What is built
 
 | Area | Status |
 |---|---|
-| Email-code sign in, 18+ check, username | Done |
-| Home, show page (countdown, reminders, star teams), rules | Done |
-| Live room: spot list, bid, max bid, 5-second late-bid reset, outbid alerts, chat, sold list | Done |
-| Host console: go live, start spots or singles, giveaways, end show | Done |
-| Card saved via Stripe at first bid, one charge per buyer at show end, 24 h to fix a declined card | Done (Stripe untested until keys are added) |
-| Free, provably fair giveaways with a public check page | Done |
-| $500 limit for new accounts | Done |
-| Video (Daily.co) | Next phase |
-| Shop, cart, shipping labels, notifications, seller apply and payouts, admin | Later phases |
+| Email-code sign in, 18+ check, username, notifications | Done |
+| Home, show pages, seller pages, shop, card pages, cart, checkout | Done |
+| Live room: spot list, bid, max bid, 5-second late-bid reset, chat with report, sold list | Done |
+| Host console: camera, go live, spots or singles, free provably fair giveaways, chat remove and mute | Done |
+| Payments: card saved at first bid, one charge per buyer per show, 24 h to fix a declined card, refunds | Done (Stripe untested until keys are added) |
+| Sellers: apply, Stripe payouts, studio for shows, listings, orders, tracking, problems, payouts | Done |
+| Admin: applications, problems, chat reports, users, orders, sellers, fees and rules, CSV exports | Done |
+| Live video (Daily.co) | Done (untested until `DAILY_API_KEY` is added; pictures show until then) |
+| Sales tax, printed shipping labels, buyer-seller messages | Not built |
+
+Checks: `npm run e2e`, `npx tsx scripts/e2e-seller.ts`, `npx tsx scripts/e2e-admin.ts` (reseed between runs, and wait 30 s: sign-in codes are rate-limited).
 
 ## Deploy (DigitalOcean)
 
-`Dockerfile` and `.do/app.yaml` are ready. You need a DigitalOcean Managed MongoDB and the secrets in the app spec.
+`Dockerfile` and `.do/app.yaml` are ready. You need a DigitalOcean Managed MongoDB, a Spaces bucket for photos, and the secrets in the app spec (MongoDB, Stripe, Resend, Daily.co, Spaces).
 Run exactly one instance: the auction clocks live in the server process.

@@ -23,3 +23,8 @@ services:
       - { key: EMAIL_FROM, scope: RUN_TIME, value: "Neptune Breaks <no-reply@neptunebreaks.com>" }
       - { key: SHIPPING_PER_SHOW_CENTS, scope: RUN_TIME, value: "600" }
       - { key: NEW_ACCOUNT_LIMIT_CENTS, scope: RUN_TIME, value: "50000" }
+      - { key: DAILY_API_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: SPACES_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: SPACES_SECRET, scope: RUN_TIME, type: SECRET }
+      - { key: SPACES_REGION, scope: RUN_TIME, value: nyc3 }
+      - { key: SPACES_BUCKET, scope: RUN_TIME, value: neptune-breaks }

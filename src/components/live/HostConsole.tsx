@@ -5,6 +5,7 @@ import { useShow } from '@/lib/useShow';
 import { usd } from '@/lib/money';
 import { clock } from '@/lib/clock';
 import { Logo } from '@/components/Logo';
+import { HostCamera } from './Video';
 
 /** What the host uses during a show: go live, start each spot, run giveaways, end the show. */
 export function HostConsole({ showId }: { showId: string }) {
@@ -116,6 +117,7 @@ export function HostConsole({ showId }: { showId: string }) {
         </div>
 
         <div className="flex flex-col gap-4">
+          <HostCamera showId={showId} />
           <section className="glass flex flex-col gap-3 rounded-[22px] p-4">
             <h2 className="text-lg font-bold">Free giveaway</h2>
             {snap.giveaway?.status === 'open' ? (
