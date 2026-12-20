@@ -1,10 +1,12 @@
 #!/bin/bash
 # Test copy of Neptune Breaks on an existing server that already runs other apps with pm2 + nginx.
-# Leaves the other apps alone: own MongoDB (port 27021, small cache), own pm2 app, own port (8095).
+# Leaves the other apps alone: own MongoDB (port 27021, small cache), own pm2 app on 127.0.0.1:8095,
+# own nginx site at https://neptunebreaks.<ip-with-dashes>.sslip.io (free certificate from certbot).
 # Stripe in test mode, sign-in codes shown on screen. Run as root. Run again to update to the latest code.
 set -eux
 APP=/opt/neptune-breaks; BRANCH=${BRANCH:-build/phase-5}; PORT=${PORT:-8095}
 IP=$(curl -s http://169.254.169.254/metadata/v1/interfaces/public/0/ipv4/address)
+DOMAIN=${DOMAIN:-neptunebreaks.${IP//./-}.sslip.io}
 [ -d $APP ] || git clone -b $BRANCH https://github.com/VEDMAN-Web/neptune-breaks $APP
 cd $APP && git fetch origin $BRANCH && git reset --hard origin/$BRANCH
 mkdir -p /var/lib/neptune/db
@@ -19,11 +21,33 @@ Restart=always
 WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload && systemctl enable --now neptune-mongo
-printf 'MONGODB_URI=mongodb://127.0.0.1:27021\nMONGODB_DB=neptune\nPORT=%s\nPUBLIC_URL=http://%s:%s\nSHOW_TEST_CODES=1\n' $PORT $IP $PORT > .env
+printf 'MONGODB_URI=mongodb://127.0.0.1:27021\nMONGODB_DB=neptune\nPORT=%s\nPUBLIC_URL=https://%s\nSHOW_TEST_CODES=1\n' $PORT $DOMAIN > .env
 npm ci --no-audit --no-fund
 npm run build
 [ -f /var/lib/neptune/seeded ] || { npm run seed && touch /var/lib/neptune/seeded; }
 pm2 delete neptune-breaks 2>/dev/null || true
 pm2 start npm --name neptune-breaks -- start && pm2 save
-ufw allow $PORT/tcp comment 'Neptune Breaks test'
-echo "NEPTUNE READY: http://$IP:$PORT"
+ufw delete allow $PORT/tcp 2>/dev/null || true
+if [ ! -f /etc/nginx/sites-available/neptune-breaks ]; then
+cat > /etc/nginx/sites-available/neptune-breaks <<NG
+server {
+  listen 80; listen [::]:80;
+  server_name $DOMAIN;
+  client_max_body_size 20m;
+  location / {
+    proxy_pass http://127.0.0.1:$PORT;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host \$host;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto \$scheme;
+    proxy_read_timeout 3600s;
+  }
+}
+NG
+ln -sf /etc/nginx/sites-available/neptune-breaks /etc/nginx/sites-enabled/neptune-breaks
+nginx -t && systemctl reload nginx
+certbot --nginx -d $DOMAIN --non-interactive --redirect
+fi
+echo "NEPTUNE READY: https://$DOMAIN"
