@@ -34,6 +34,7 @@ export async function verifyCode(email: string, code: string): Promise<VerifyRes
   }
   await c.codes.deleteMany({ email });
   let user = await c.users.findOne({ email });
+  if (user?.banned) return { ok: false, message: 'This account is closed. Contact support if you think this is a mistake.' };
   let isNew = false;
   if (!user) {
     const r = await rules();
@@ -64,7 +65,7 @@ export async function userFromToken(token: string | undefined | null): Promise<U
   const c = await cols();
   const s = await c.sessions.findOne({ _id: sha(token) });
   if (!s || s.expiresAt < new Date()) return null;
-  return c.users.findOne({ _id: s.userId });
+  return c.users.findOne({ _id: s.userId, banned: { $ne: true } });
 }
 
 export async function endSession(token: string | undefined) {

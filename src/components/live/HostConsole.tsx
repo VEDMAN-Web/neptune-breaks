@@ -133,6 +133,23 @@ export function HostConsole({ showId }: { showId: string }) {
             <p className="text-xs text-slate">Free to enter. The draw is provably fair, and anyone can check it.</p>
           </section>
           <section className="glass rounded-[22px] p-4">
+            <h2 className="mb-2 text-lg font-bold">Chat</h2>
+            <ul className="flex max-h-64 flex-col gap-1.5 overflow-auto text-sm">
+              {snap.chat.length === 0 && <li className="text-slate">No messages yet.</li>}
+              {snap.chat.map((m, i) => (
+                <li key={m.id ?? i} className="flex items-start justify-between gap-2">
+                  <span><b className={m.host ? 'text-violet' : 'text-teal-ink'}>{m.name}</b> {m.text}</span>
+                  {m.id && !m.host && (
+                    <span className="flex shrink-0 gap-1">
+                      <button className="rounded-md bg-ink/5 px-2 py-0.5 text-xs font-semibold" onClick={() => run('host:chat:remove', { chatId: m.id, mute: false }, 'Message removed')}>Remove</button>
+                      <button className="rounded-md bg-[#FDE7E5] px-2 py-0.5 text-xs font-semibold text-lose" onClick={() => run('host:chat:remove', { chatId: m.id, mute: true }, `Removed and muted ${m.name}`)}>Mute</button>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="glass rounded-[22px] p-4">
             <h2 className="mb-2 text-lg font-bold">Sold this show</h2>
             {snap.sold.length === 0 ? <p className="text-sm text-slate">Nothing sold yet.</p> : (
               <ul className="flex flex-col gap-1 text-sm">{snap.sold.map((s, i) => <li key={i} className="flex justify-between gap-2"><span className="truncate">{s.name} · {s.buyer}</span><span className="num font-semibold">{usd(s.cents ?? 0)}</span></li>)}</ul>

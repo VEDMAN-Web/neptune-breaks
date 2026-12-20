@@ -71,7 +71,7 @@ export class Engine {
     const [show, item, chat, giveaway] = await Promise.all([
       c.shows.findOne({ _id: showId }),
       c.items.find({ showId }).sort({ createdAt: -1 }).limit(1).next(),
-      c.chat.find({ showId }).sort({ at: -1 }).limit(30).toArray(),
+      c.chat.find({ showId, removed: { $ne: true } }).sort({ at: -1 }).limit(30).toArray(),
       c.giveaways.find({ showId }).sort({ createdAt: -1 }).limit(1).next(),
     ]);
     const sold = await c.items.find({ showId, status: 'sold' }).sort({ createdAt: -1 }).toArray();
@@ -85,7 +85,7 @@ export class Engine {
       myMaxCents: item && uid && item.leaderId === uid ? item.leaderMaxCents : null,
       taken: [...takenKeys],
       sold: sold.map((s) => ({ name: s.name, cents: s.finalCents, buyer: s.leaderName, spotKey: s.spotKey, mine: s.leaderId === uid })),
-      chat: chat.reverse().map((m) => ({ name: m.name, text: m.text, host: !!m.host, at: m.at.getTime() })),
+      chat: chat.reverse().map((m) => ({ id: String(m._id), name: m.name, text: m.text, host: !!m.host, at: m.at.getTime() })),
       giveaway: giveaway ? this.giveawayView(giveaway, uid) : null,
       me: user ? { id: uid, name: user.username, ...readiness(user), card: user.card ? `${user.card.brand} ${user.card.last4}` : null } : null,
     };
@@ -120,6 +120,8 @@ export class Engine {
     });
     handle('bid', (u, d) => this.bid(u, String(d.itemId), d.kind as BidKind, Number(d.amountCents)));
     handle('chat', (u, d) => this.chat(u, String(d.showId), String(d.text ?? '')));
+    handle('chat:report', (u, d) => this.reportChat(u, String(d.chatId)));
+    handle('host:chat:remove', (u, d) => this.removeChat(u, String(d.chatId), !!d.mute));
     handle('giveaway:enter', (u, d) => this.enterGiveaway(u, String(d.giveawayId)));
     handle('host:go-live', (u, d) => this.goLive(u, String(d.showId)));
     handle('host:start', (u, d) => this.startItem(u, String(d.showId), d));
@@ -355,6 +357,7 @@ export class Engine {
   async chat(u: User | null, showId: string, text: string): Promise<Ack> {
     if (!u) return { ok: false, code: 'join', message: 'Join free to chat' };
     if (!readiness(u).profileDone) return { ok: false, code: 'profile', message: 'Finish your account to chat' };
+    if (u.muted) return { ok: false, message: 'You can’t chat right now. You can still watch and bid.' };
     const t = text.replace(/\s+/g, ' ').trim().slice(0, 200);
     if (!t) return { ok: false, message: 'Type a message' };
     const key = String(u._id);
@@ -363,9 +366,34 @@ export class Engine {
     const c = await cols();
     const show = ObjectId.isValid(showId) ? await c.shows.findOne({ _id: new ObjectId(showId) }) : null;
     if (!show) return { ok: false, message: 'Show not found' };
-    const msg = { showId: show._id, userId: key, name: u.username ?? 'guest', text: t, at: new Date(), host: canHost(u, show) };
+    const msg = { _id: new ObjectId(), showId: show._id, userId: key, name: u.username ?? 'guest', text: t, at: new Date(), host: canHost(u, show) };
     await c.chat.insertOne(msg);
-    this.io.to(this.room(show._id)).emit('chat', { name: msg.name, text: msg.text, host: msg.host, at: msg.at.getTime() });
+    this.io.to(this.room(show._id)).emit('chat', { id: String(msg._id), name: msg.name, text: msg.text, host: msg.host, at: msg.at.getTime() });
+    return { ok: true };
+  }
+
+  /** A viewer flags a chat message. It goes to the host console and the admin moderation queue. */
+  async reportChat(u: User | null, chatId: string): Promise<Ack> {
+    if (!u) return { ok: false, code: 'join', message: 'Join free to report' };
+    if (!ObjectId.isValid(chatId)) return { ok: false, message: 'Message not found' };
+    const c = await cols();
+    const r = await c.chat.findOneAndUpdate({ _id: new ObjectId(chatId) }, { $addToSet: { reportedBy: String(u._id) } }, { returnDocument: 'after' });
+    if (!r) return { ok: false, message: 'Message not found' };
+    this.io.to(this.room(r.showId)).emit('chat:reported', { id: chatId, count: r.reportedBy?.length ?? 1 });
+    return { ok: true };
+  }
+
+  /** Host or admin removes a message, and can mute its writer. */
+  async removeChat(u: User | null, chatId: string, mute: boolean): Promise<Ack> {
+    if (!ObjectId.isValid(chatId)) return { ok: false, message: 'Message not found' };
+    const c = await cols();
+    const m = await c.chat.findOne({ _id: new ObjectId(chatId) });
+    if (!m) return { ok: false, message: 'Message not found' };
+    const { error } = await this.hostShow(u, String(m.showId));
+    if (error) return error;
+    await c.chat.updateOne({ _id: m._id }, { $set: { removed: true, reviewed: true } });
+    if (mute && ObjectId.isValid(m.userId)) await c.users.updateOne({ _id: new ObjectId(m.userId) }, { $set: { muted: true } });
+    this.io.to(this.room(m.showId)).emit('chat:removed', { id: chatId });
     return { ok: true };
   }
 

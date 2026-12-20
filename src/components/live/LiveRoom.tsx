@@ -181,7 +181,7 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
           {/* chat, giveaway, sold */}
           <aside className="order-2 flex flex-col gap-3 lg:order-3">
             {snap.giveaway && <GiveawayCard g={snap.giveaway} onEnter={() => act('giveaway:enter', { giveawayId: snap.giveaway!.id })} />}
-            <Chat snap={snap} onSend={(text) => act('chat', { showId, text })} />
+            <Chat snap={snap} onSend={(text) => act('chat', { showId, text })} onReport={(chatId) => act('chat:report', { chatId })} />
             {snap.sold.length > 0 && (
               <div className="glass rounded-[22px] p-3">
                 <div className="mb-2 font-bold">Sold this show</div>
@@ -238,8 +238,9 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-function Chat({ snap, onSend }: { snap: Snapshot; onSend: (t: string) => Promise<Ack> }) {
+function Chat({ snap, onSend, onReport }: { snap: Snapshot; onSend: (t: string) => Promise<Ack>; onReport: (id: string) => Promise<Ack> }) {
   const [text, setText] = useState('');
+  const [reported, setReported] = useState<string[]>([]);
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [snap.chat.length]);
   return (
@@ -248,7 +249,14 @@ function Chat({ snap, onSend }: { snap: Snapshot; onSend: (t: string) => Promise
       <ul ref={list} aria-live="polite" className="flex h-56 flex-col gap-1.5 overflow-auto text-sm lg:h-72">
         {snap.chat.length === 0 && <li className="text-slate">Say hi to the host.</li>}
         {snap.chat.map((m, i) => (
-          <li key={i}><b className={m.host ? 'text-violet' : 'text-teal-ink'}>{m.host ? `Host · ${m.name}` : m.name}</b> {m.text}</li>
+          <li key={m.id ?? i} className="group flex items-start justify-between gap-2">
+            <span><b className={m.host ? 'text-violet' : 'text-teal-ink'}>{m.host ? `Host · ${m.name}` : m.name}</b> {m.text}</span>
+            {m.id && !m.host && m.name !== snap.me?.name && (
+              reported.includes(m.id) ? <span className="shrink-0 text-xs text-slate">Reported</span>
+                : <button aria-label={`Report message from ${m.name}`} title="Report" className="shrink-0 text-xs text-slate opacity-0 focus:opacity-100 group-hover:opacity-100"
+                    onClick={async () => { const r = await onReport(m.id!); if (r.ok) setReported((x) => [...x, m.id!]); }}>Report</button>
+            )}
+          </li>
         ))}
       </ul>
       <form className="mt-2 flex gap-2" onSubmit={async (e) => { e.preventDefault(); const t = text.trim(); if (!t) return; const r = await onSend(t); if (r.ok) setText(''); }}>

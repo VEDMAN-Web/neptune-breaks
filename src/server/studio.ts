@@ -9,3 +9,10 @@ export async function requireSeller() {
   if (!s) redirect('/sell');
   return s;
 }
+
+/** For admin pages: the signed-in admin, or a redirect home. */
+export async function requireAdmin() {
+  const u = await currentUser();
+  if (u?.role !== 'admin') redirect('/');
+  return u;
+}

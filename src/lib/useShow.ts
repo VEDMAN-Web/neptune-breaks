@@ -46,6 +46,7 @@ export function useShow(showId: string) {
     s.on('mymax', (d: { itemId: string; maxCents: number }) => setSnap((p) => (p && p.item?.id === d.itemId ? { ...p, myMaxCents: d.maxCents } : p)));
     s.on('extended', () => setExtendedAt(Date.now()));
     s.on('chat', (m: Snapshot['chat'][number]) => setSnap((p) => (p ? { ...p, chat: [...p.chat, m].slice(-50) } : p)));
+    s.on('chat:removed', (d: { id: string }) => setSnap((p) => (p ? { ...p, chat: p.chat.filter((m) => m.id !== d.id) } : p)));
     s.on('outbid', (d: { by: string; cents: number }) => setToast({ kind: 'outbid', text: `Outbid by ${d.by} at $${d.cents / 100}. Bid again?`, at: Date.now() }));
     s.on('won', (d: { name: string; cents: number }) => setToast({ kind: 'won', text: `You won ${d.name} for $${d.cents / 100}!`, at: Date.now() }));
     s.on('giveaway', (g: Snapshot['giveaway']) => setSnap((p) => (p ? { ...p, giveaway: g && { ...g, entered: g.status === 'open' && p.giveaway?.id === g.id ? p.giveaway.entered : false } } : p)));

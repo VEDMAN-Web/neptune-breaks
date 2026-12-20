@@ -42,7 +42,10 @@ export interface User {
   following?: ObjectId[];
   /** Email for important events (show live, payment problems, shipping). */
   emailAlerts?: boolean;
+  /** Muted users can watch and bid but not chat. */
   muted?: boolean;
+  /** Banned users cannot sign in. */
+  banned?: boolean;
   createdAt: Date;
 }
 
@@ -141,7 +144,13 @@ export interface Item {
 }
 
 export interface Bid { itemId: ObjectId; showId: ObjectId; userId: string; kind: 'bid' | 'max' | 'buy_now'; amountCents: number; accepted: boolean; seq: number; at: Date }
-export interface Chat { showId: ObjectId; userId: string; name: string; text: string; host: boolean; at: Date }
+export interface Chat {
+  _id?: ObjectId; showId: ObjectId; userId: string; name: string; text: string; host: boolean; at: Date;
+  /** Viewers who reported this message; an admin or the host reviews it. */
+  reportedBy?: string[];
+  removed?: boolean;
+  reviewed?: boolean;
+}
 
 export type Fulfilment = 'unfulfilled' | 'packed' | 'shipped' | 'delivered';
 
@@ -279,6 +288,7 @@ async function indexes(c: {
     c.items.createIndex({ leaderId: 1, status: 1 }),
     c.bids.createIndex({ itemId: 1, seq: 1 }),
     c.chat.createIndex({ showId: 1, at: -1 }),
+    c.chat.createIndex({ reviewed: 1, 'reportedBy.0': 1 }),
     // One order per buyer per show, so ending a show twice can never charge twice.
     c.orders.createIndex({ showId: 1, buyerId: 1 }, { unique: true }),
     c.orders.createIndex({ buyerId: 1, createdAt: -1 }),
