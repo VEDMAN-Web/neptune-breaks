@@ -22,11 +22,11 @@ export default async function NotificationsPage() {
   if (!u) redirect('/join?mode=signin&next=/notifications');
   const list = await (await cols()).notices.find({ userId: u._id }).sort({ createdAt: -1 }).limit(60).toArray();
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[760px] flex-col gap-5 px-4 pt-4 sm:px-8">
         <SiteHeader />
-        <h1 className="text-4xl font-bold tracking-tight">Notifications</h1>
+        <h1 className="text-4xl font-bold">Notifications</h1>
         <Notices items={list.map((n) => ({ id: String(n._id), kind: n.kind, title: n.title, body: n.body, href: n.href, read: !!n.readAt, when: ago(n.createdAt) }))} />
         <SiteFooter />
       </div>

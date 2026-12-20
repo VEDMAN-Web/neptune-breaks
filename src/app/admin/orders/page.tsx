@@ -20,10 +20,10 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
     c.users.find({ _id: { $in: orders.map((o) => o.buyerId) } }).toArray().then((l) => new Map(l.map((u) => [String(u._id), u.username ?? u.email]))),
     c.sellers.find({ _id: { $in: orders.map((o) => o.sellerId) } }).toArray().then((l) => new Map(l.map((s) => [String(s._id), s.name]))),
   ]);
-  const chip = (on: boolean) => `rounded-full px-4 py-2 text-sm font-semibold ${on ? 'bg-ink text-white' : 'bg-white/70'}`;
+  const chip = (on: boolean) => `rounded-full px-4 py-2 text-sm font-semibold ${on ? 'bg-ink text-paper' : 'bg-card/70'}`;
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold tracking-tight">Orders</h1>
+      <h1 className="text-3xl font-bold">Orders</h1>
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/admin/orders" className={chip(!sp.status)}>All</Link>
         <Link href="/admin/orders?status=unshipped" className={chip(sp.status === 'unshipped')}>Not shipped</Link>

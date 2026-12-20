@@ -17,7 +17,7 @@ export function RemindButton({ showId, on: initial, count, big = false, returnTo
   }
   return (
     <button onClick={toggle} disabled={busy} aria-pressed={on}
-      className={`btn ${big ? 'h-14 rounded-[18px] px-6 text-[17px] font-bold' : 'w-full rounded-[14px] text-sm'} ${on ? 'border-[1.5px] border-teal bg-[#DDF6EF] text-teal-ink' : big ? 'gold' : 'btn-ghost'}`}>
+      className={`btn ${big ? 'h-14 rounded-[18px] px-6 text-[17px] font-bold' : 'w-full rounded-[14px] text-sm'} ${on ? 'border-[1.5px] border-teal bg-teal-soft text-teal-ink' : big ? 'gold' : 'btn-ghost'}`}>
       {on
         ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></svg>}

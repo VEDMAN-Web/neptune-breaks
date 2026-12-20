@@ -16,7 +16,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const spent = new Map((await c.orders.aggregate<{ _id: unknown; t: number; n: number }>([{ $match: { buyerId: { $in: users.map((u) => u._id) }, status: 'paid' } }, { $group: { _id: '$buyerId', t: { $sum: '$totalCents' }, n: { $sum: 1 } } }]).toArray()).map((x) => [String(x._id), x]));
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold tracking-tight">Users</h1>
+      <h1 className="text-3xl font-bold">Users</h1>
       <form className="flex max-w-md gap-2"><label htmlFor="uq" className="sr-only">Search users</label><input id="uq" name="q" defaultValue={q} className="field flex-1" placeholder="Email or username" /><button className="btn btn-dark h-[50px]">Search</button></form>
       <div className="glass overflow-x-auto rounded-[22px] p-2">
         <table className="w-full min-w-[760px] text-sm">

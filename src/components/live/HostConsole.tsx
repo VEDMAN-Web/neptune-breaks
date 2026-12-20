@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useEffect, useState } from 'react';
 import { useShow } from '@/lib/useShow';
 import { usd } from '@/lib/money';
@@ -50,10 +51,11 @@ export function HostConsole({ showId }: { showId: string }) {
         <Logo />
         <span className="flex-1 truncate font-semibold">Host console · {show.title}</span>
         <span className="num text-sm text-slate">{viewers} watching</span>
+        <ThemeToggle />
         <Link href={`/live/${show.slug}`} className="btn btn-ghost h-10 text-sm">Viewer page</Link>
       </header>
 
-      {msg && <p role={msg.ok ? 'status' : 'alert'} className={`pop rounded-xl px-3 py-2 text-sm font-semibold ${msg.ok ? 'bg-[#DDF6EF] text-teal-ink' : 'bg-[#FDE7E5] text-lose'}`}>{msg.text}</p>}
+      {msg && <p role={msg.ok ? 'status' : 'alert'} className={`pop rounded-xl px-3 py-2 text-sm font-semibold ${msg.ok ? 'bg-teal-soft text-teal-ink' : 'bg-lose-soft text-lose'}`}>{msg.text}</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-4">
@@ -90,7 +92,7 @@ export function HostConsole({ showId }: { showId: string }) {
                     return (
                       <button type="button" key={s.key} disabled={taken} aria-pressed={spotKey === s.key} title={s.name}
                         onClick={() => setSpotKey(spotKey === s.key ? '' : s.key)}
-                        className={`num h-10 rounded-lg border text-xs font-bold ${spotKey === s.key ? 'border-ink bg-ink text-white' : taken ? 'bg-ink/5 text-slate line-through' : 'border-ink/10 bg-white'}`}>{s.key}</button>
+                        className={`num h-10 rounded-lg border text-xs font-bold ${spotKey === s.key ? 'border-ink bg-ink text-paper' : taken ? 'bg-ink/5 text-slate line-through' : 'border-ink/10 bg-card'}`}>{s.key}</button>
                     );
                   })}
                 </div>
@@ -144,7 +146,7 @@ export function HostConsole({ showId }: { showId: string }) {
                   {m.id && !m.host && (
                     <span className="flex shrink-0 gap-1">
                       <button className="rounded-md bg-ink/5 px-2 py-0.5 text-xs font-semibold" onClick={() => run('host:chat:remove', { chatId: m.id, mute: false }, 'Message removed')}>Remove</button>
-                      <button className="rounded-md bg-[#FDE7E5] px-2 py-0.5 text-xs font-semibold text-lose" onClick={() => run('host:chat:remove', { chatId: m.id, mute: true }, `Removed and muted ${m.name}`)}>Mute</button>
+                      <button className="rounded-md bg-lose-soft px-2 py-0.5 text-xs font-semibold text-lose" onClick={() => run('host:chat:remove', { chatId: m.id, mute: true }, `Removed and muted ${m.name}`)}>Mute</button>
                     </span>
                   )}
                 </li>

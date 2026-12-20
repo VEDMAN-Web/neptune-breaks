@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 type N = { id: string; kind: string; title: string; body: string; href: string; read: boolean; when: string };
-const TINT: Record<string, string> = { live: '#EEEAFF', won: '#DDF6EF', paid: '#DDF6EF', payment_failed: '#FFE8EC', shipped: '#FFEBDD', delivered: '#DDF6EF', price_drop: '#DDF6EF', case: '#FFE8EC', giveaway: '#FFF0BF', seller: '#EEEAFF' };
+const TINT: Record<string, string> = { live: 'var(--nb-accent-soft)', won: 'var(--nb-teal-soft)', paid: 'var(--nb-teal-soft)', payment_failed: 'var(--nb-lose-soft)', shipped: 'var(--nb-warn-soft)', delivered: 'var(--nb-teal-soft)', price_drop: 'var(--nb-teal-soft)', case: 'var(--nb-lose-soft)', giveaway: 'var(--nb-gold-soft)', seller: 'var(--nb-accent-soft)' };
 const ICON: Record<string, string> = { live: '●', won: '★', paid: '✓', payment_failed: '!', shipped: '➜', delivered: '✓', price_drop: '↓', case: '!', giveaway: '🎁', seller: '$' };
 
 export function Notices({ items }: { items: N[] }) {
@@ -25,7 +25,7 @@ export function Notices({ items }: { items: N[] }) {
       )}
       {list.map((n) => (
         <Link key={n.id} href={n.href} onClick={() => open(n.id)} className={`glass lift flex items-start gap-3 rounded-[20px] p-4 ${n.read ? 'opacity-75' : ''}`}>
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-bold" style={{ background: TINT[n.kind] ?? '#EEEAFF' }} aria-hidden>{ICON[n.kind] ?? '•'}</span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-bold" style={{ background: TINT[n.kind] ?? 'var(--nb-accent-soft)' }} aria-hidden>{ICON[n.kind] ?? '•'}</span>
           <span className="min-w-0 flex-1"><b>{n.title}</b> <span className="text-slate">{n.body}</span><br /><span className="text-xs text-slate">{n.when}</span></span>
           {!n.read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-live" aria-label="Unread" />}
         </Link>

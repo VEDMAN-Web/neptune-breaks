@@ -17,7 +17,7 @@ export function Gallery({ photos, alt, art }: { photos: string[]; alt: string; a
         <div role="group" aria-label="Photos" className="flex gap-3">
           {photos.map((p, k) => (
             <button key={p} onClick={() => setI(k)} aria-pressed={i === k} aria-label={LABELS[k] ?? `Photo ${k + 1}`}
-              className={`h-24 w-[70px] rounded-xl border-2 bg-white/70 p-1 ${i === k ? 'border-violet' : 'border-transparent'}`}>
+              className={`h-24 w-[70px] rounded-xl border-2 bg-card/70 p-1 ${i === k ? 'border-violet' : 'border-transparent'}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p} alt="" className="h-full w-full object-contain" loading="lazy" />
             </button>

@@ -32,13 +32,13 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
   const reached = o.status !== 'paid' ? 0 : f === 'delivered' ? 4 : f === 'shipped' ? 3 : f === 'packed' ? 2 : 1;
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[860px] flex-col gap-5 px-4 pt-4 sm:px-8">
         <SiteHeader />
         <div>
           <Link href="/wins" className="text-sm font-semibold text-violet">← Your wins &amp; orders</Link>
-          <h1 className="num mt-1 text-4xl font-bold tracking-tight">{o.number}</h1>
+          <h1 className="num mt-1 text-4xl font-bold">{o.number}</h1>
           <p className="text-slate">{o.kind === 'shop' ? 'Shop order' : `Show: ${show?.title ?? ''}`} · from {seller?.name} · {o.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
         </div>
 
@@ -55,7 +55,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             {f === 'shipped' && <ReceivedButton number={o.number} />}
           </div>
         )}
-        {o.shipsWith && <p className="rounded-[18px] bg-[#DDF6EF] p-4 text-sm font-semibold text-teal-ink">This ships in the same box as your show wins, so shipping was free.</p>}
+        {o.shipsWith && <p className="rounded-[18px] bg-teal-soft p-4 text-sm font-semibold text-teal-ink">This ships in the same box as your show wins, so shipping was free.</p>}
 
         <section className="glass rounded-[22px] p-5">
           <ul className="divide-y divide-ink/5">
@@ -77,7 +77,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
           {kase ? (
             <div className="flex flex-col gap-2 text-sm">
               <p><b>Request {kase.status === 'open' ? 'sent' : kase.status === 'seller_replied' ? 'answered by the seller' : kase.status}.</b> {kase.status === 'open' && `The seller has until ${kase.replyBy.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} to reply.`}</p>
-              {kase.messages.map((m, i) => <p key={i} className="rounded-xl bg-white/70 p-3"><b className="capitalize">{m.from}:</b> {m.text}</p>)}
+              {kase.messages.map((m, i) => <p key={i} className="rounded-xl bg-card/70 p-3"><b className="capitalize">{m.from}:</b> {m.text}</p>)}
             </div>
           ) : o.status === 'paid' ? <ReportProblem number={o.number} /> : <p className="text-sm text-slate">Help opens once the order is paid.</p>}
         </section>

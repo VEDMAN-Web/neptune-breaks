@@ -54,7 +54,7 @@ export function ListingForm({ init }: { init: Init }) {
       <section className="glass flex flex-col gap-3 rounded-[22px] p-5">
         <label className={`${label} max-w-xs`}><span>Price (USD) <Tip text="What the buyer pays for the card. Shipping is added at checkout. Lowering the price later alerts everyone watching it." /></span><input className="field num font-normal" inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value.replace(/[^\d.]/g, '') })} required /></label>
       </section>
-      {err && <p role="alert" className="rounded-xl bg-[#FDE7E5] px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
+      {err && <p role="alert" className="rounded-xl bg-lose-soft px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
       <div className="flex flex-wrap gap-2">
         <button className="btn gold h-12 px-8 font-bold" disabled={busy}>{busy ? 'Saving…' : f.id && f.status === 'active' ? 'Save changes' : 'Put it on sale'}</button>
         <button type="button" className="btn btn-ghost h-12" disabled={busy} onClick={() => void save('draft')}>Save as draft</button>

@@ -49,7 +49,7 @@ export function ShowForm({ init }: { init: Init }) {
         <h2 className="text-lg font-bold">Format <Tip text="Team break: buyers bid on team spots and get every card of that team. Singles: you auction cards one by one." /></h2>
         <div role="radiogroup" className="grid gap-3 sm:grid-cols-2">
           {([['team', 'Team break', 'Buyers bid on team spots'], ['singles', 'Singles & giveaways', 'Auction cards one at a time']] as const).map(([k, t, sub]) => (
-            <button type="button" role="radio" aria-checked={f.format === k} key={k} onClick={() => set('format', k)} className={`rounded-2xl border-2 p-4 text-left ${f.format === k ? 'border-violet bg-[#EEEAFF]' : 'border-ink/10 bg-white'}`}><b>{t}</b><br /><span className="text-sm text-slate">{sub}</span></button>
+            <button type="button" role="radio" aria-checked={f.format === k} key={k} onClick={() => set('format', k)} className={`rounded-2xl border-2 p-4 text-left ${f.format === k ? 'border-violet bg-violet-soft' : 'border-ink/10 bg-card'}`}><b>{t}</b><br /><span className="text-sm text-slate">{sub}</span></button>
           ))}
         </div>
         <p className="text-xs text-slate">Paid random spots are not allowed. Every buyer picks the exact spot they bid on.</p>
@@ -68,7 +68,7 @@ export function ShowForm({ init }: { init: Init }) {
       <section className="glass rounded-[22px] p-5">
         <PhotoPicker label="Cover photo" max={1} value={f.cover ? [f.cover] : []} onChange={(v) => set('cover', v[0] ?? null)} presets={COVERS} />
       </section>
-      {err && <p role="alert" className="rounded-xl bg-[#FDE7E5] px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
+      {err && <p role="alert" className="rounded-xl bg-lose-soft px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
       <div className="flex flex-wrap gap-2">
         <button className="btn gold h-12 px-8 font-bold" disabled={busy}>{busy ? 'Saving…' : f.id ? 'Save changes' : 'Schedule show'}</button>
         {f.id && <button type="button" className="btn h-12 text-lose" onClick={() => void remove()}>Delete show</button>}

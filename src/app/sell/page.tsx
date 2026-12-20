@@ -15,16 +15,16 @@ export default async function Sell() {
   const app = u ? await (await cols()).applications.findOne({ userId: u._id }, { sort: { createdAt: -1 } }) : null;
   const submitted = app && app.agreedAt.getTime() > 0;
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[960px] flex-col gap-6 px-4 pt-4 sm:px-8">
         <SiteHeader />
-        <section className="relative overflow-hidden rounded-[32px] text-white">
+        <section className="edge relative overflow-hidden rounded-[28px] border border-gold/40 text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/site/studio-2.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#2C1E8F]/90 via-[#5B45F0]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#060A18]/95 via-[#0B1232]/75 to-transparent" />
           <div className="relative flex flex-col gap-3 p-8 sm:p-12">
-            <h1 className="max-w-lg text-[clamp(36px,5vw,56px)] font-bold leading-none tracking-[-0.035em]">Run your breaks on Neptune.</h1>
+            <h1 className="max-w-lg text-[clamp(36px,5vw,56px)] font-bold leading-none">Run your breaks <span className="goldtext">on Neptune.</span></h1>
             <p className="max-w-md text-lg text-white/85">Go live, sell spots and singles, ship one box per buyer, get paid after delivery.</p>
           </div>
         </section>
@@ -32,7 +32,7 @@ export default async function Sell() {
           {[['/img/site/box-aurora.webp', 'Plan a show in minutes'], ['/img/site/studio.webp', 'Host console built for breaks'], ['/img/cards/2023-aurora-jalen-calloway-psa-10-slab.webp', 'List graded singles']].map(([img, t]) => (
             <div key={t} className="glass overflow-hidden rounded-[22px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt="" className="h-36 w-full bg-gradient-to-br from-[#F1ECFF] to-white object-contain p-2" loading="lazy" />
+              <img src={img} alt="" className="h-36 w-full bg-gradient-to-br from-violet-soft to-card object-contain p-2" loading="lazy" />
               <p className="p-4 font-semibold">{t}</p>
             </div>
           ))}
@@ -45,7 +45,7 @@ export default async function Sell() {
           <div className="glass rounded-[24px] p-6"><p className="text-lg font-bold">Application sent ✓</p><p className="text-slate">We review new sellers within 2 business days and email you either way.</p></div>
         ) : (
           <>
-            {app?.status === 'rejected' && <p className="rounded-xl bg-[#FFE8EC] p-4 text-sm">Your last application was not approved{app.note ? `: ${app.note}` : '.'} You can apply again.</p>}
+            {app?.status === 'rejected' && <p className="rounded-xl bg-lose-soft p-4 text-sm">Your last application was not approved{app.note ? `: ${app.note}` : '.'} You can apply again.</p>}
             <ApplyForm stripeOn={stripeEnabled()} payoutsReady={!!app?.payoutsReady}
               initial={{ businessName: app?.businessName ?? '', city: app?.city ?? '', bio: app?.bio ?? '', links: app?.links ?? '', experience: app?.experience ?? '' }} />
           </>

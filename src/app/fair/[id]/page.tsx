@@ -22,14 +22,14 @@ export default async function Fair({ params }: { params: Promise<{ id: string }>
     <div className="flex flex-col gap-1 border-b border-ink/5 py-3 sm:flex-row sm:gap-6"><dt className="w-44 shrink-0 text-sm font-semibold text-slate">{k}</dt><dd className="num break-all text-sm">{v}</dd></div>
   );
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[960px] flex-col gap-5 px-4 pt-4 sm:px-8">
         <SiteHeader />
-        <h1 className="text-4xl font-bold tracking-tight">Giveaway check</h1>
+        <h1 className="text-4xl font-bold">Giveaway check</h1>
         <p className="text-slate">{g.prize} · {show ? <Link className="font-semibold text-violet" href={`/show/${show.slug}`}>{show.title}</Link> : null}</p>
         {check && (
-          <div role="status" className={`rounded-[20px] p-4 font-semibold ${check.ok ? 'bg-[#DDF6EF] text-teal-ink' : 'bg-[#FFE8EC] text-lose'}`}>
+          <div role="status" className={`rounded-[20px] p-4 font-semibold ${check.ok ? 'bg-teal-soft text-teal-ink' : 'bg-lose-soft text-lose'}`}>
             {check.ok ? `Checked: the draw is fair. Winner: ${g.winnerName} (entry #${g.winnerIndex! + 1} of ${g.entrants.length}).` : 'This draw does not check out. Please contact support.'}
           </div>
         )}

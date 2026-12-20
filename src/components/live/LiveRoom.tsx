@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShow, type Ack, type Snapshot } from '@/lib/useShow';
 import { usd } from '@/lib/money';
@@ -65,10 +66,10 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="blob" style={{ width: 560, height: 560, left: -180, top: -160, background: '#DCD3FF' }} />
-        <div className="blob" style={{ width: 520, height: 520, right: -160, top: 300, background: '#CFF3E8' }} />
+        <div className="blob" style={{ width: 560, height: 560, left: -180, top: -160, background: 'var(--nb-glow1)' }} />
+        <div className="blob" style={{ width: 520, height: 520, right: -160, top: 300, background: 'var(--nb-glow3)' }} />
       </div>
 
       <div className="relative mx-auto flex max-w-[1400px] flex-col gap-4 px-3 pb-6 pt-3 sm:px-5">
@@ -77,11 +78,12 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
           <span className="flex-1 sm:hidden" />
           <div className="order-last flex w-full min-w-0 items-center gap-2.5 sm:order-none sm:w-auto sm:flex-1">
             {show.status === 'live' && <span className="pulse-dot shrink-0 rounded-full bg-live px-2.5 py-0.5 text-xs font-bold tracking-wider text-white">LIVE</span>}
-            {show.status === 'ended' && <span className="shrink-0 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold tracking-wider text-white">ENDED</span>}
-            <h1 className="truncate text-[15px] font-semibold">{show.title}</h1>
+            {show.status === 'ended' && <span className="shrink-0 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold tracking-wider text-paper">ENDED</span>}
+            <h1 className="truncate font-sans text-[15px] font-semibold normal-case tracking-normal">{show.title}</h1>
             <span className="num hidden shrink-0 text-sm text-slate sm:inline">· {viewers.toLocaleString('en-US')} watching</span>
           </div>
           {!connected && <span className="text-xs font-semibold text-warn" role="status">Reconnecting…</span>}
+          <ThemeToggle />
           {show.canHost && <Link href={`/host/${show.slug}`} className="btn btn-dark h-10 px-4 text-sm">Host console</Link>}
           {me?.profileDone
             ? <Link href="/wins" className="btn btn-ghost h-10 px-4 text-sm">Your wins</Link>
@@ -102,7 +104,7 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
                 const mine = snap.sold.some((x) => x.spotKey === s.key && x.mine);
                 return (
                   <li key={s.key} title={s.name}
-                    className={`num rounded-lg border py-1.5 text-center text-[11px] font-bold ${now ? 'border-[#F0B23E] bg-[#FFF0BF]' : mine ? 'border-violet bg-[#EEEAFF] text-violet' : taken ? 'border-transparent bg-ink/5 text-slate line-through' : 'border-ink/10 bg-white'}`}>
+                    className={`num rounded-lg border py-1.5 text-center text-[11px] font-bold ${now ? 'border-gold bg-gold-soft' : mine ? 'border-violet bg-violet-soft text-violet' : taken ? 'border-transparent bg-ink/5 text-slate line-through' : 'border-ink/10 bg-card'}`}>
                     {s.key}
                   </li>
                 );
@@ -113,7 +115,7 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
 
           {/* stage + bid */}
           <section className="order-1 flex flex-col gap-3 lg:order-2">
-            <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[26px] border border-white/90 bg-ink shadow-[0_30px_70px_-40px_rgba(76,60,170,.6)] sm:aspect-[16/10]">
+            <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[26px] border border-card/90 bg-[#060A18] shadow-[0_30px_70px_-40px_rgba(76,60,170,.6)] sm:aspect-[16/10]">
               {/* Until the host's camera is on: the studio, the box and the spot up now. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/site/studio.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
@@ -121,14 +123,14 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/site/box-aurora.webp" alt="" className="float absolute bottom-[6%] left-[6%] w-[30%] max-w-[220px]" />
               {spot
-                ? <div className="pop absolute right-[8%] top-1/2 grid aspect-[5/7] w-[26%] max-w-[190px] -translate-y-1/2 place-items-center rounded-2xl border-4 border-white/80 text-center font-bold text-white shadow-2xl" style={{ background: `linear-gradient(160deg,${spot.color},#16173A)` }}>
+                ? <div className="pop absolute right-[8%] top-1/2 grid aspect-[5/7] w-[26%] max-w-[190px] -translate-y-1/2 place-items-center rounded-2xl border-4 border-card/80 text-center font-bold text-white shadow-2xl" style={{ background: `linear-gradient(160deg,${spot.color},#16173A)` }}>
                     <span><span className="block text-[clamp(28px,4vw,52px)] leading-none">{spot.key}</span><span className="mt-1 block text-xs tracking-widest opacity-90 sm:text-sm">{spot.name.toUpperCase()}</span></span>
                   </div>
-                : cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={cover} alt="" className="absolute right-[5%] top-1/2 w-[48%] -translate-y-1/2 rounded-2xl border-4 border-white/70 shadow-2xl" />}
+                : cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={cover} alt="" className="absolute right-[5%] top-1/2 w-[48%] -translate-y-1/2 rounded-2xl border-4 border-card/70 shadow-2xl" />}
               <WatchVideo showId={showId} live={show.status === 'live'} onPlaying={setVideoOn} onSetUp={setVideoSetUp} />
-              {videoSetUp && !videoOn && show.status === 'live' && <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold text-slate">Waiting for the host’s camera</span>}
+              {videoSetUp && !videoOn && show.status === 'live' && <span className="absolute left-3 top-3 rounded-full bg-card/85 px-2.5 py-1 text-xs font-semibold text-slate">Waiting for the host’s camera</span>}
               {show.status !== 'live' && (
-                <div className="absolute inset-0 grid place-items-center bg-white/55 backdrop-blur-sm">
+                <div className="absolute inset-0 grid place-items-center bg-card/55 backdrop-blur-sm">
                   <p className="text-xl font-bold">{show.status === 'ended' ? 'This show has ended' : 'The show starts soon'}</p>
                 </div>
               )}
@@ -137,7 +139,7 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
             <div className="frost rounded-[26px] p-4">
               {toast && (
                 <div role={toast.kind === 'error' || toast.kind === 'outbid' ? 'alert' : 'status'}
-                  className={`mb-3 rounded-xl px-3 py-2 text-sm font-semibold ${toast.kind === 'won' || toast.kind === 'giveaway' || toast.kind === 'info' ? 'pop bg-[#DDF6EF] text-teal-ink' : 'shake bg-[#FDE7E5] text-lose'}`}>
+                  className={`mb-3 rounded-xl px-3 py-2 text-sm font-semibold ${toast.kind === 'won' || toast.kind === 'giveaway' || toast.kind === 'info' ? 'pop bg-teal-soft text-teal-ink' : 'shake bg-lose-soft text-lose'}`}>
                   {toast.text}
                 </div>
               )}
@@ -155,7 +157,7 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
                   <div role="timer" aria-label={`${secs} seconds left`} className="relative h-[62px] w-[62px] shrink-0">
                     <svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true">
                       <circle cx="31" cy="31" r="26" stroke="rgba(91,69,240,.14)" strokeWidth="6" fill="none" />
-                      <circle cx="31" cy="31" r="26" stroke={secs <= 5 ? '#C2410C' : '#0A7D70'} strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray="163.4" strokeDashoffset={163.4 * (1 - pct)} transform="rotate(-90 31 31)" style={{ transition: 'stroke-dashoffset .25s linear' }} />
+                      <circle cx="31" cy="31" r="26" stroke={secs <= 5 ? 'var(--nb-warn)' : 'var(--nb-teal)'} strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray="163.4" strokeDashoffset={163.4 * (1 - pct)} transform="rotate(-90 31 31)" style={{ transition: 'stroke-dashoffset .25s linear' }} />
                     </svg>
                     <span className={`num absolute inset-0 grid place-items-center text-sm font-bold ${secs <= 5 ? 'text-warn' : 'text-teal'}`}>{clock(secs)}</span>
                   </div>
@@ -231,7 +233,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--nb-dim)] sm:items-center" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title || 'Join'} onClick={(e) => e.stopPropagation()}
         className="frost sheet relative w-full max-w-md rounded-t-[28px] p-5 pb-8 sm:rounded-[28px]">
         <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-ink/5 text-lg">×</button>
@@ -276,7 +278,7 @@ function GiveawayCard({ g, onEnter }: { g: NonNullable<Snapshot['giveaway']>; on
   const [entered, setEntered] = useState(g.entered);
   useEffect(() => setEntered(g.entered), [g.entered, g.id]);
   return (
-    <div className="glass rounded-[22px] p-3" style={{ background: 'linear-gradient(135deg,rgba(221,246,239,.9),rgba(255,255,255,.6))' }}>
+    <div className="glass rounded-[22px] p-3" style={{ background: 'linear-gradient(135deg,var(--nb-teal-soft),var(--nb-glass))' }}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-bold">Free giveaway</span>
         <span className="num text-xs font-semibold text-slate">{g.entrants} entered</span>

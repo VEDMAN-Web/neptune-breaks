@@ -30,7 +30,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
   ]);
   const facts: Array<[string, string]> = [['Player', l.player], ['Set', `${l.year} ${l.set}`], ['Sport', l.sport], ['Grade', l.grade]];
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[1180px] flex-col gap-8 px-4 pt-4 sm:px-8">
         <SiteHeader />
@@ -41,8 +41,8 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
           </div>
           <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-5">
             <div>
-              <h1 className="text-[clamp(28px,3.4vw,40px)] font-bold leading-tight tracking-tight">{l.title}</h1>
-              <div className="mt-2 flex flex-wrap gap-2 text-sm font-semibold"><span className="rounded-full bg-[#EEEAFF] px-3 py-1 text-violet-ink">{l.grade}</span><span className="rounded-full bg-white/70 px-3 py-1">{l.year} {l.set}</span></div>
+              <h1 className="text-[clamp(28px,3.4vw,40px)] font-bold leading-tight">{l.title}</h1>
+              <div className="mt-2 flex flex-wrap gap-2 text-sm font-semibold"><span className="rounded-full bg-violet-soft px-3 py-1 text-violet-ink">{l.grade}</span><span className="rounded-full bg-card/70 px-3 py-1">{l.year} {l.set}</span></div>
             </div>
             <div className="num text-5xl font-bold">{usd(l.priceCents)}</div>
             <CardActions listingId={String(l._id)} available={l.status === 'active'} returnTo={`/card/${l.slug}`}
@@ -63,7 +63,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
         </div>
         {more.length > 0 && (
           <section className="flex flex-col gap-4">
-            <h2 className="text-2xl font-bold tracking-tight">More from {seller?.name}</h2>
+            <h2 className="text-2xl font-bold">More from {seller?.name}</h2>
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">{more.map((m) => <ListingTile key={String(m._id)} l={m} />)}</div>
           </section>
         )}

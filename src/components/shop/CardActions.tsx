@@ -33,7 +33,7 @@ export function CardActions({ listingId, inCart: initialCart, watching: initialW
     if (r.json.ok) setWatching(r.json.watching);
   }
 
-  if (own) return <p className="rounded-2xl bg-white/70 p-4 text-sm font-semibold text-slate">This is your listing.</p>;
+  if (own) return <p className="rounded-2xl bg-card/70 p-4 text-sm font-semibold text-slate">This is your listing.</p>;
   return (
     <div className="flex flex-col gap-2.5">
       {available ? (
@@ -41,7 +41,7 @@ export function CardActions({ listingId, inCart: initialCart, watching: initialW
           <button className="btn gold h-14 text-lg font-bold" disabled={busy} onClick={() => void add(true)}>Buy now</button>
           <button className="btn btn-ghost h-12" disabled={busy} onClick={() => void add(false)}>{inCart ? 'In your cart ✓' : 'Add to cart'}</button>
         </>
-      ) : <p className="rounded-2xl bg-white/70 p-4 text-center font-semibold">This card has sold.</p>}
+      ) : <p className="rounded-2xl bg-card/70 p-4 text-center font-semibold">This card has sold.</p>}
       <button className="btn h-11 text-sm text-violet" aria-pressed={watching} onClick={() => void toggleWatch()}>{watching ? '★ On your watchlist' : '☆ Watch this card'}</button>
       {msg && <p role="status" className="pop text-center text-sm font-semibold text-teal-ink">{msg}</p>}
     </div>

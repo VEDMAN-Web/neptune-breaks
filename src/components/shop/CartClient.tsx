@@ -29,7 +29,7 @@ export function CartClient({ groups, totalCents, card, ready }: { groups: CartGr
 
   if (done) return (
     <div className="glass pop flex flex-col items-center gap-3 rounded-[28px] p-10 text-center">
-      <span className="grid h-16 w-16 place-items-center rounded-full bg-[#DDF6EF] text-2xl text-teal-ink">✓</span>
+      <span className="grid h-16 w-16 place-items-center rounded-full bg-teal-soft text-2xl text-teal-ink">✓</span>
       <h2 className="text-2xl font-bold">Paid. Thank you!</h2>
       <p className="text-slate">Order {done.join(', ')}. We’ll tell you when it ships.</p>
       <div className="flex gap-2"><Link href={`/orders/${done[0]}`} className="btn btn-dark">Track order</Link><Link href="/shop" className="btn btn-ghost">Keep shopping</Link></div>
@@ -78,7 +78,7 @@ export function CartClient({ groups, totalCents, card, ready }: { groups: CartGr
         {needSetup ? <JoinFlow start={{ signedIn: true, profileDone: ready.profileDone, hasCard: false }} needCard returnTo="/cart" onDone={() => { setNeedSetup(false); void pay(); }} />
           : <button className="btn gold h-14 text-lg font-bold" disabled={busy || totalCents === 0} onClick={() => void pay()}>{busy ? 'Paying…' : `Pay ${usd(totalCents, { cents: true })}`}</button>}
         <p className="text-xs text-slate">{card ? `With ${card}. ` : ''}Sales tax is added once tax collection is set up.</p>
-        {err && <p role="alert" className="rounded-xl bg-[#FDE7E5] px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
+        {err && <p role="alert" className="rounded-xl bg-lose-soft px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
       </aside>
     </div>
   );

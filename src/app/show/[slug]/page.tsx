@@ -32,15 +32,15 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
   const path = `/show/${show.slug}`;
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <Blobs a="#FFD9C4" b="#DCD3FF" />
+    <div className="relative min-h-screen overflow-x-clip">
+      <Blobs />
       <div className="relative mx-auto flex max-w-[1240px] flex-col gap-10 px-4 pt-4 sm:px-8">
         <SiteHeader />
-        <section className="flex flex-wrap items-center gap-6 rounded-[34px] border border-white/90 p-7 shadow-[0_40px_90px_-50px_rgba(176,90,40,.5)] sm:p-12"
-          style={{ background: 'linear-gradient(130deg,#FFF1E8 0%,#FFE0CF 40%,#F3DDFF 100%)' }}>
+        <section className="flex flex-wrap items-center gap-6 rounded-[34px] border border-card/90 p-7 shadow-[0_40px_90px_-50px_rgba(176,90,40,.5)] sm:p-12"
+          style={{ background: 'var(--nb-stage)' }}>
           <div className="rise flex min-w-0 flex-[1_1_440px] flex-col items-start gap-4">
             {seller && <span className="glass rounded-full px-3.5 py-1.5 text-sm font-semibold">{seller.name}{seller.verified ? ' · verified' : ''}</span>}
-            <h1 className="text-[clamp(38px,5vw,62px)] font-bold leading-none tracking-[-0.04em]">{show.title}</h1>
+            <h1 className="text-[clamp(38px,5vw,62px)] font-bold leading-none">{show.title}</h1>
             <div className="flex flex-wrap gap-2 text-sm font-semibold">
               <span className="glass rounded-full px-3 py-1.5">{fullWhen(show.startsAt)}</span>
               <span className="glass rounded-full px-3 py-1.5">{show.format === 'team' ? 'Pick your team' : 'Singles + giveaways'}</span>

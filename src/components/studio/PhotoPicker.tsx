@@ -21,15 +21,15 @@ export function PhotoPicker({ value, onChange, max = 8, presets = [], label = 'P
       <span className="text-[13px] font-semibold">{label}</span>
       <div className="flex flex-wrap gap-3">
         {value.map((src, i) => (
-          <div key={src} className="relative h-32 w-24 overflow-hidden rounded-xl border border-ink/10 bg-white">
+          <div key={src} className="relative h-32 w-24 overflow-hidden rounded-xl border border-ink/10 bg-card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src} alt={i === 0 ? 'Main photo' : `Photo ${i + 1}`} className="h-full w-full object-contain" />
-            {i === 0 && max > 1 && <span className="absolute left-1 top-1 rounded bg-ink px-1.5 text-[10px] font-bold text-white">MAIN</span>}
-            <button type="button" aria-label="Remove photo" onClick={() => onChange(value.filter((v) => v !== src))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-sm font-bold">×</button>
+            {i === 0 && max > 1 && <span className="absolute left-1 top-1 rounded bg-ink px-1.5 text-[10px] font-bold text-paper">MAIN</span>}
+            <button type="button" aria-label="Remove photo" onClick={() => onChange(value.filter((v) => v !== src))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-card/90 text-sm font-bold">×</button>
           </div>
         ))}
         {value.length < max && (
-          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="grid h-32 w-24 place-items-center rounded-xl border-2 border-dashed border-violet/40 bg-white/60 text-center text-xs font-semibold text-violet">
+          <button type="button" onClick={() => input.current?.click()} disabled={busy} className="grid h-32 w-24 place-items-center rounded-xl border-2 border-dashed border-violet/40 bg-card/60 text-center text-xs font-semibold text-violet">
             {busy ? 'Uploading…' : <>+ Add<br />photo</>}
           </button>
         )}
@@ -38,7 +38,7 @@ export function PhotoPicker({ value, onChange, max = 8, presets = [], label = 'P
       {presets.length > 0 && value.length < max && (
         <div className="flex flex-col gap-1.5"><span className="text-xs text-slate">Or pick one of ours:</span>
           <div className="flex flex-wrap gap-2">{presets.map((p) => (
-            <button type="button" key={p} onClick={() => onChange([...value, p].slice(0, max))} className="h-16 w-28 overflow-hidden rounded-lg border border-ink/10 bg-white">
+            <button type="button" key={p} onClick={() => onChange([...value, p].slice(0, max))} className="h-16 w-28 overflow-hidden rounded-lg border border-ink/10 bg-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p} alt="" className="h-full w-full object-cover" loading="lazy" />
             </button>

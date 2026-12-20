@@ -17,7 +17,7 @@ export function Countdown({ to }: { to: string }) {
   return (
     <div role="timer" aria-label={`Starts in ${parts[0][0]} days ${parts[1][0]} hours ${parts[2][0]} minutes`} className="flex gap-2.5">
       {parts.map(([v, l]) => (
-        <div key={l} className="glass flex w-[64px] flex-col items-center rounded-[18px] bg-white/75 py-2.5 sm:w-[74px]">
+        <div key={l} className="glass flex w-[64px] flex-col items-center rounded-[18px] bg-card/75 py-2.5 sm:w-[74px]">
           <span className="num text-[26px] font-bold leading-tight sm:text-[30px]">{left === null ? '--' : String(v).padStart(2, '0')}</span>
           <span className="text-xs font-semibold uppercase tracking-wider text-slate">{l}</span>
         </div>
@@ -50,10 +50,10 @@ export function StarTeams({ showId, spots, initial, taken, returnTo }: { showId:
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-3xl font-bold tracking-tight">Pick your team</h2>
-        <div role="group" aria-label="Filter teams" className="flex gap-1.5 rounded-[14px] bg-white/70 p-1">
+        <h2 className="text-3xl font-bold">Pick your team</h2>
+        <div role="group" aria-label="Filter teams" className="flex gap-1.5 rounded-[14px] bg-card/70 p-1">
           {(['all', 'starred'] as const).map((k) => (
-            <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)} className={`h-10 rounded-[11px] px-3.5 text-sm font-semibold ${tab === k ? 'bg-ink text-white' : 'text-slate'}`}>
+            <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)} className={`h-10 rounded-[11px] px-3.5 text-sm font-semibold ${tab === k ? 'bg-ink text-paper' : 'text-slate'}`}>
               {k === 'all' ? `All ${spots.length}` : `Starred · ${stars.length}`}
             </button>
           ))}
@@ -65,10 +65,10 @@ export function StarTeams({ showId, spots, initial, taken, returnTo }: { showId:
           const gone = taken.includes(s.key);
           return (
             <button key={s.key} onClick={() => toggle(s.key)} aria-pressed={on} disabled={gone}
-              className={`lift flex items-center gap-3 rounded-[18px] border-[1.5px] p-3.5 text-left disabled:opacity-50 ${on ? 'border-teal bg-[#DDF6EF]' : 'border-white/90 bg-white/65'}`}>
+              className={`lift flex items-center gap-3 rounded-[18px] border-[1.5px] p-3.5 text-left disabled:opacity-50 ${on ? 'border-teal bg-teal-soft' : 'border-card/90 bg-card/65'}`}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[13px] font-bold text-white" style={{ background: s.color }}>{s.key}</span>
               <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-semibold">{s.name}</span><span className={`text-xs font-semibold ${gone ? 'text-slate' : on ? 'text-teal-ink' : 'text-slate'}`}>{gone ? 'Sold' : on ? 'Starred' : 'Opens live'}</span></span>
-              <span aria-hidden className={on ? 'text-[#F0B23E]' : 'text-ink/25'}>★</span>
+              <span aria-hidden className={on ? 'text-gold' : 'text-ink/25'}>★</span>
             </button>
           );
         })}

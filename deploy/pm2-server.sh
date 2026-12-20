@@ -4,7 +4,7 @@
 # own nginx site at https://neptunebreaks.<ip-with-dashes>.sslip.io (free certificate from certbot).
 # Stripe in test mode, sign-in codes shown on screen. Run as root. Run again to update to the latest code.
 set -eux
-APP=/opt/neptune-breaks; BRANCH=${BRANCH:-build/phase-5}; PORT=${PORT:-8095}
+APP=/opt/neptune-breaks; BRANCH=${BRANCH:-build/phase-6-ui}; PORT=${PORT:-8095}
 IP=$(curl -s http://169.254.169.254/metadata/v1/interfaces/public/0/ipv4/address)
 DOMAIN=${DOMAIN:-neptunebreaks.${IP//./-}.sslip.io}
 [ -d $APP ] || git clone -b $BRANCH https://github.com/VEDMAN-Web/neptune-breaks $APP

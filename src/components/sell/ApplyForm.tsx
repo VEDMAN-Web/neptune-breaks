@@ -48,19 +48,19 @@ export function ApplyForm({ stripeOn, payoutsReady, initial }: { stripeOn: boole
       <section className="glass flex flex-col gap-3 rounded-[24px] p-6">
         <h2 className="text-xl font-bold">2 · ID and bank, with Stripe</h2>
         <p className="text-sm text-slate">Stripe checks your identity and keeps your bank details. We never see them. You get paid after each order is delivered.</p>
-        {!stripeOn ? <p className="rounded-xl border border-dashed border-violet/40 bg-white/60 p-3 text-sm text-slate">Test mode (no Stripe keys yet): this step is skipped and payouts are recorded without real money.</p>
-          : payoutsReady ? <p className="rounded-xl bg-[#DDF6EF] p-3 text-sm font-semibold text-teal-ink">✓ Stripe is set up</p>
+        {!stripeOn ? <p className="rounded-xl border border-dashed border-violet/40 bg-card/60 p-3 text-sm text-slate">Test mode (no Stripe keys yet): this step is skipped and payouts are recorded without real money.</p>
+          : payoutsReady ? <p className="rounded-xl bg-teal-soft p-3 text-sm font-semibold text-teal-ink">✓ Stripe is set up</p>
           : <button type="button" className="btn btn-dark h-12 w-fit px-6" onClick={() => void stripe()} disabled={busy}>Verify with Stripe</button>}
       </section>
 
       <section className="glass flex flex-col gap-3 rounded-[24px] p-6">
         <h2 className="text-xl font-bold">3 · Seller rules</h2>
         <ul className="flex flex-col gap-2 text-sm">{RULES.map((r) => <li key={r} className="flex gap-2"><span className="text-teal-ink">✓</span>{r}</li>)}</ul>
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-ink/10 bg-white p-3 text-sm">
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-ink/10 bg-card p-3 text-sm">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-violet" />I agree to the seller rules and the platform fee shown in my seller studio.
         </label>
       </section>
-      {err && <p role="alert" className="rounded-xl bg-[#FDE7E5] px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
+      {err && <p role="alert" className="rounded-xl bg-lose-soft px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
       <button className="btn gold h-14 w-full text-lg font-bold sm:w-fit sm:px-10" disabled={busy || !agree || (stripeOn && !payoutsReady)}>{busy ? 'Sending…' : 'Send application'}</button>
     </form>
   );

@@ -33,15 +33,15 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
     const qs = new URLSearchParams(Object.entries(next).filter(([, v]) => v) as Array<[string, string]>).toString();
     return `/shop${qs ? `?${qs}` : ''}`;
   };
-  const chip = (on: boolean) => `rounded-full border-[1.5px] px-3.5 py-2 text-sm font-semibold ${on ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-white'}`;
+  const chip = (on: boolean) => `shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-3.5 py-2 text-sm font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-ink/10 bg-card'}`;
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[1280px] flex-col gap-6 px-4 pt-4 sm:px-8">
         <SiteHeader />
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-4xl font-bold tracking-tight">Shop graded cards</h1>
+          <h1 className="text-4xl font-bold">Shop graded cards</h1>
           <form action="/shop" className="flex w-full max-w-md gap-2">
             {Object.entries(sp).filter(([k, v]) => k !== 'q' && v).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <label htmlFor="q" className="sr-only">Search cards</label>

@@ -38,7 +38,7 @@ export function WatchVideo({ showId, live, onPlaying, onSetUp }: { showId: strin
     <>
       <video ref={video} autoPlay playsInline muted className="absolute inset-0 h-full w-full object-cover" />
       <audio ref={audio} autoPlay muted={muted} />
-      <button onClick={() => { setMuted(false); void audio.current?.play(); }} className={`absolute bottom-3 right-3 z-10 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold ${muted && hasSound ? '' : 'hidden'}`}>🔊 Tap for sound</button>
+      <button onClick={() => { setMuted(false); void audio.current?.play(); }} className={`absolute bottom-3 right-3 z-10 rounded-full bg-card/90 px-3 py-1.5 text-xs font-bold ${muted && hasSound ? '' : 'hidden'}`}>🔊 Tap for sound</button>
     </>
   );
 }
@@ -70,7 +70,7 @@ export function HostCamera({ showId }: { showId: string }) {
   return (
     <section className="glass flex flex-col gap-3 rounded-[22px] p-4">
       <h2 className="text-lg font-bold">Camera</h2>
-      <div className="relative aspect-video overflow-hidden rounded-2xl bg-ink">
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-[#060A18]">
         <video ref={preview} autoPlay playsInline muted className="h-full w-full object-cover" />
         {state !== 'on' && <p className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-white/80">{{ off: 'Camera is off', starting: 'Starting…', unavailable: 'Video is not set up yet. Add the Daily.co key to turn it on.', error: 'Could not start the camera. Check browser permissions and try again.', on: '' }[state]}</p>}
         {state === 'on' && <span className="pulse-dot absolute left-3 top-3 rounded-full bg-live px-2.5 py-0.5 text-xs font-bold text-white">ON AIR</span>}

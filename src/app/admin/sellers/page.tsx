@@ -14,7 +14,7 @@ export default async function AdminSellers() {
   const open = new Map((await c.cases.aggregate<{ _id: unknown; n: number }>([{ $match: { status: { $in: ['open', 'seller_replied'] } } }, { $group: { _id: '$sellerId', n: { $sum: 1 } } }]).toArray()).map((x) => [String(x._id), x.n]));
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold tracking-tight">Sellers</h1>
+      <h1 className="text-3xl font-bold">Sellers</h1>
       <div className="grid gap-3 md:grid-cols-2">
         {sellers.map((s) => {
           const x = sales.get(String(s._id));

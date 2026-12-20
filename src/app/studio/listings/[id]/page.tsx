@@ -13,7 +13,7 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
   const extra = l.title.replace(`${l.year} ${l.set} ${l.player}`, '').trim();
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold tracking-tight">Edit card</h1>
+      <h1 className="text-3xl font-bold">Edit card</h1>
       <ListingForm init={{ id: String(l._id), player: l.player, year: String(l.year), set: l.set, extra, sport: l.sport, grade: l.grade, price: (l.priceCents / 100).toFixed(2), description: l.description, photos: l.photos ?? [], status: l.status === 'draft' ? 'draft' : 'active' }} />
     </div>
   );

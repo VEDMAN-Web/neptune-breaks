@@ -16,7 +16,7 @@ export default async function AdminCases() {
   ]);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="flex items-center text-3xl font-bold tracking-tight">Problems<Tip text="Open problem reports from buyers. Red ones passed the seller’s 2-day reply window. You can reply, refund (from the platform’s Stripe balance) or close." /></h1>
+      <h1 className="flex items-center text-3xl font-bold">Problems<Tip text="Open problem reports from buyers. Red ones passed the seller’s 2-day reply window. You can reply, refund (from the platform’s Stripe balance) or close." /></h1>
       {cases.length === 0 && <p className="glass rounded-[22px] p-6 text-slate">No open problems.</p>}
       {cases.map((k) => {
         const o = orders.get(String(k.orderId));
@@ -24,7 +24,7 @@ export default async function AdminCases() {
         return (
           <article key={String(k._id)} className={`glass flex flex-col gap-3 rounded-[22px] p-5 ${late ? 'ring-2 ring-lose' : ''}`}>
             <div className="flex flex-wrap justify-between gap-2"><span><b className="num">{o?.number}</b> · {REASON[k.reason]} · {sellers.get(String(k.sellerId))}</span>{late && <span className="rounded-full bg-lose px-3 py-1 text-xs font-bold text-white">Seller did not reply</span>}</div>
-            {k.messages.map((m, i) => <p key={i} className="rounded-xl bg-white/70 p-3 text-sm"><b className="capitalize">{m.from}:</b> {m.text}</p>)}
+            {k.messages.map((m, i) => <p key={i} className="rounded-xl bg-card/70 p-3 text-sm"><b className="capitalize">{m.from}:</b> {m.text}</p>)}
             {o && <CaseActions id={String(k._id)} totalCents={o.totalCents} />}
           </article>
         );

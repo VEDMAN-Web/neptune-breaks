@@ -102,7 +102,7 @@ export function JoinFlow({ start, needCard, returnTo, onDone, mode = 'join' }: {
               className="absolute inset-0 h-full w-full opacity-0" disabled={busy} />
             <div aria-hidden className="pointer-events-none grid grid-cols-6 gap-2">
               {Array.from({ length: 6 }, (_, i) => (
-                <span key={i} className={`num grid h-[60px] place-items-center rounded-[14px] border-2 bg-white text-[26px] font-bold ${i === code.length ? 'border-violet' : 'border-ink/10'}`}>{code[i] ?? ''}</span>
+                <span key={i} className={`num grid h-[60px] place-items-center rounded-[14px] border-2 bg-card text-[26px] font-bold ${i === code.length ? 'border-violet' : 'border-ink/10'}`}>{code[i] ?? ''}</span>
               ))}
             </div>
           </div>
@@ -125,7 +125,7 @@ export function JoinFlow({ start, needCard, returnTo, onDone, mode = 'join' }: {
             <input className="field font-normal" type="date" required value={dob} onChange={(e) => setDob(e.target.value)} max={new Date().toISOString().slice(0, 10)} />
             <span className="text-xs font-medium text-slate">You must be 18 or older to bid or buy.</span>
           </label>
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-ink/10 bg-white p-3 text-sm">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-ink/10 bg-card p-3 text-sm">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-violet" />
             <span>I agree to the <a className="font-semibold text-violet" href="/rules" target="_blank">bidding rules, terms and privacy policy</a>.</span>
           </label>
@@ -140,13 +140,13 @@ export function JoinFlow({ start, needCard, returnTo, onDone, mode = 'join' }: {
           <button className="btn gold h-[54px] text-base font-bold" disabled={busy} onClick={() => void addCard(false)}>{busy ? 'Opening…' : 'Add card'}</button>
           <TestCardHint busy={busy} onDecline={() => void addCard(true)} />
           <p className="flex items-center gap-2 text-xs font-semibold text-slate">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A7D70" strokeWidth="2.2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="text-teal" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
             Cards are saved by Stripe. We never see your card number.
           </p>
         </div>
       )}
 
-      {err && <p role="alert" className="pop rounded-xl bg-[#FDE7E5] px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
+      {err && <p role="alert" className="pop rounded-xl bg-lose-soft px-3 py-2 text-sm font-semibold text-lose">{err}</p>}
     </div>
   );
 }
@@ -157,7 +157,7 @@ function TestCardHint({ busy, onDecline }: { busy: boolean; onDecline: () => voi
   useEffect(() => { void fetch('/api/card/mode').then((r) => r.json()).then((j) => setTest(!!j.testMode)); }, []);
   if (!test) return null;
   return (
-    <div className="rounded-xl border border-dashed border-violet/40 bg-white/60 p-3 text-xs text-slate">
+    <div className="rounded-xl border border-dashed border-violet/40 bg-card/60 p-3 text-xs text-slate">
       Test mode (no Stripe keys yet): “Add card” saves test Visa 4242.{' '}
       <button className="font-semibold text-violet underline" disabled={busy} onClick={onDecline}>Use a card that declines</button>
     </div>

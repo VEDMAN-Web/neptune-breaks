@@ -16,9 +16,9 @@ export default async function StudioListings({ searchParams }: { searchParams: P
   const n = (k: string) => counts.find((x) => x._id === k)?.n ?? 0;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-bold tracking-tight">Cards for sale</h1><Link href="/studio/listings/new" className="btn gold h-11 px-5 font-bold">+ List a card</Link></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-bold">Cards for sale</h1><Link href="/studio/listings/new" className="btn gold h-11 px-5 font-bold">+ List a card</Link></div>
       <nav className="flex gap-2">{(['active', 'draft', 'sold'] as const).map((k) => (
-        <Link key={k} href={`/studio/listings?tab=${k}`} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? 'bg-ink text-white' : 'bg-white/70'}`}>{{ active: 'On sale', draft: 'Drafts', sold: 'Sold' }[k]} · {n(k)}</Link>
+        <Link key={k} href={`/studio/listings?tab=${k}`} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === k ? 'bg-ink text-paper' : 'bg-card/70'}`}>{{ active: 'On sale', draft: 'Drafts', sold: 'Sold' }[k]} · {n(k)}</Link>
       ))}</nav>
       {list.length === 0 ? <p className="glass rounded-[22px] p-6 text-slate">Nothing here yet.</p> : (
         <ul className="glass divide-y divide-ink/5 rounded-[22px] px-4">

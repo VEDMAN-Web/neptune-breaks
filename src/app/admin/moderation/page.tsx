@@ -13,7 +13,7 @@ export default async function Moderation() {
   const shows = new Map((await c.shows.find({ _id: { $in: list.map((m) => m.showId) } }).toArray()).map((s) => [String(s._id), s]));
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="flex items-center text-3xl font-bold tracking-tight">Chat reports<Tip text="Messages viewers reported in live chat. Remove hides it for everyone. Remove + mute also stops that person from chatting (they can still watch and bid)." /></h1>
+      <h1 className="flex items-center text-3xl font-bold">Chat reports<Tip text="Messages viewers reported in live chat. Remove hides it for everyone. Remove + mute also stops that person from chatting (they can still watch and bid)." /></h1>
       {list.length === 0 && <p className="glass rounded-[22px] p-6 text-slate">Nothing reported. All quiet.</p>}
       {list.map((m) => {
         const s = shows.get(String(m.showId));

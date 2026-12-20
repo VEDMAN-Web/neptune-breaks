@@ -14,11 +14,11 @@ export default async function StudioPayouts() {
   const sum = (s: string[]) => list.filter((p) => s.includes(p.status)).reduce((a, p) => a + p.netCents - p.refundCents, 0);
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="flex items-center text-3xl font-bold tracking-tight">Payouts<Tip text={`For each paid order you get the total minus the ${r.feePercent}% platform fee and any refunds. Money is sent ${r.payoutHoldDays} days after delivery, unless the buyer reported a problem.`} /></h1>
+      <h1 className="flex items-center text-3xl font-bold">Payouts<Tip text={`For each paid order you get the total minus the ${r.feePercent}% platform fee and any refunds. Money is sent ${r.payoutHoldDays} days after delivery, unless the buyer reported a problem.`} /></h1>
       {stripeEnabled() && !seller.payoutsReady && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border-[1.5px] border-[#F3A6B4] bg-[#FFE8EC] p-5"><span className="font-semibold">Add your bank details with Stripe to get paid.</span><StripeButton label="Finish with Stripe" /></div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border-[1.5px] border-lose/40 bg-lose-soft p-5"><span className="font-semibold">Add your bank details with Stripe to get paid.</span><StripeButton label="Finish with Stripe" /></div>
       )}
-      {!stripeEnabled() && <p className="rounded-xl border border-dashed border-violet/40 bg-white/60 p-3 text-sm text-slate">Test mode: payouts are recorded but no real money moves until Stripe keys are added.</p>}
+      {!stripeEnabled() && <p className="rounded-xl border border-dashed border-violet/40 bg-card/60 p-3 text-sm text-slate">Test mode: payouts are recorded but no real money moves until Stripe keys are added.</p>}
       <div className="grid gap-3 sm:grid-cols-3">
         {([['Waiting for delivery', ['waiting']], ['Sending soon', ['ready']], ['Paid to you', ['paid']]] as const).map(([k, s]) => (
           <div key={k} className="glass rounded-[22px] p-5"><div className="text-sm font-semibold text-slate">{k}</div><div className="num mt-1 text-3xl font-bold">{usd(sum([...s]), { cents: true })}</div></div>

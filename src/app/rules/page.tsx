@@ -26,11 +26,11 @@ const sections: Array<[string, string, string[]]> = [
 
 export default function Rules() {
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[860px] flex-col gap-6 px-4 pt-4 sm:px-8">
         <SiteHeader />
-        <h1 className="text-4xl font-bold tracking-tight">How it works</h1>
+        <h1 className="text-4xl font-bold">How it works</h1>
         {sections.map(([id, title, paras]) => (
           <section key={id} id={id} className="glass scroll-mt-6 rounded-[24px] p-6">
             <h2 className="mb-2 text-xl font-bold">{title}</h2>

@@ -23,7 +23,7 @@ export function ReportProblem({ number }: { number: string }) {
       <div role="radiogroup" aria-label="What went wrong" className="flex flex-wrap gap-2">
         {REASONS.map(([k, l]) => (
           <button type="button" role="radio" aria-checked={reason === k} key={k} onClick={() => setReason(k)}
-            className={`h-10 rounded-full border-[1.5px] px-4 text-sm font-semibold ${reason === k ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white'}`}>{l}</button>
+            className={`h-10 rounded-full border-[1.5px] px-4 text-sm font-semibold ${reason === k ? 'border-ink bg-ink text-paper' : 'border-ink/15 bg-card'}`}>{l}</button>
         ))}
       </div>
       <label className="flex flex-col gap-1.5 text-[13px] font-semibold">Tell the seller what happened

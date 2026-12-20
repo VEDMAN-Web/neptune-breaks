@@ -24,14 +24,14 @@ export default async function Wins() {
   const card = u.card ? `${u.card.brand} ending ${u.card.last4}` : null;
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-x-clip">
       <Blobs />
       <div className="relative mx-auto flex max-w-[960px] flex-col gap-6 px-4 pt-4 sm:px-8">
         <SiteHeader />
-        <h1 className="text-4xl font-bold tracking-tight">Your wins &amp; orders</h1>
+        <h1 className="text-4xl font-bold">Your wins &amp; orders</h1>
 
         {orders.filter((o) => o.status === 'payment_failed').map((o) => (
-          <div key={String(o._id)} role="alert" className="pop flex flex-col gap-3 rounded-[22px] border-[1.5px] border-[#F3A6B4] bg-[#FFE8EC] p-5">
+          <div key={String(o._id)} role="alert" className="pop flex flex-col gap-3 rounded-[22px] border-[1.5px] border-lose/40 bg-lose-soft p-5">
             <div><b className="text-lose">{o.failReason ?? 'Payment failed'}</b> for {shows.get(String(o.showId))?.title} ({usd(o.totalCents, { cents: true })}).</div>
             <div className="text-sm">Pay by <b>{o.payDueAt?.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</b> to keep these wins. Change your card, then pay.</div>
             <div className="flex flex-wrap gap-2">
@@ -64,7 +64,7 @@ export default async function Wins() {
                   <img src={shows.get(String(o.showId))?.cover ?? '/img/site/box-summit.webp'} alt="" className="h-12 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
                   <span className="min-w-0"><b className="num">{o.number}</b><br /><span className="text-sm text-slate">{o.kind === 'shop' ? 'Shop order' : shows.get(String(o.showId))?.title}</span></span>
                 </Link>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ${o.status === 'paid' ? 'bg-[#DDF6EF] text-teal-ink' : o.status === 'canceled' ? 'bg-ink/5 text-slate' : 'bg-[#FFE8EC] text-lose'}`}>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${o.status === 'paid' ? 'bg-teal-soft text-teal-ink' : o.status === 'canceled' ? 'bg-ink/5 text-slate' : 'bg-lose-soft text-lose'}`}>
                   {o.status === 'paid' ? ({ unfulfilled: 'Paid · packing soon', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered' }[o.fulfilment ?? 'unfulfilled']) : o.status === 'canceled' ? 'Released' : 'Payment failed'}</span>
               </div>
               <ul className="mt-2 text-sm">{o.lines.map((l) => <li key={String(l.itemId)} className="flex justify-between py-0.5"><span>{l.name}</span><span className="num">{usd(l.cents)}</span></li>)}</ul>

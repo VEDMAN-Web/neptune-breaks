@@ -27,7 +27,7 @@ export default async function StudioHome() {
   ];
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-3xl font-bold tracking-tight">Hi, {seller.name}</h1>
+      <h1 className="text-3xl font-bold">Hi, {seller.name}</h1>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(([k, v, tip]) => (
           <div key={k} className="glass rounded-[22px] p-5">
@@ -41,7 +41,7 @@ export default async function StudioHome() {
           <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Your next shows</h2><Link href="/studio/shows/new" className="btn gold h-10 px-4 text-sm font-bold">+ Plan a show</Link></div>
           {shows.length === 0 ? <p className="text-slate">No shows planned yet.</p> : (
             <ul className="flex flex-col gap-2">{shows.map((s) => (
-              <li key={String(s._id)} className="flex items-center gap-3 rounded-xl bg-white/60 p-2">
+              <li key={String(s._id)} className="flex items-center gap-3 rounded-xl bg-card/60 p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {s.cover ? <img src={s.cover} alt="" className="h-12 w-20 rounded-lg object-cover" /> : <span className="h-12 w-20 rounded-lg" style={{ background: s.art }} />}
                 <span className="min-w-0 flex-1"><b className="block truncate">{s.title}</b><span className="text-sm text-slate">{showWhen(s.startsAt, s.status)}</span></span>
@@ -53,7 +53,7 @@ export default async function StudioHome() {
         <section className="glass flex flex-col gap-3 rounded-[22px] p-5">
           <h2 className="text-lg font-bold">Quick start</h2>
           {[['/studio/listings/new', 'List a card', 'Photos, grade and price. Takes a minute.'], ['/studio/orders', 'Ship orders', 'Pack, add tracking, done.'], ['/studio/payouts', 'Payouts', seller.payoutsReady || !process.env.STRIPE_SECRET_KEY ? 'Your payout setup is done.' : 'Finish bank details with Stripe to get paid.']].map(([href, t, sub]) => (
-            <Link key={href} href={href} className="lift flex items-center justify-between gap-3 rounded-xl bg-white/70 p-4"><span><b>{t}</b><br /><span className="text-sm text-slate">{sub}</span></span><span className="text-violet">→</span></Link>
+            <Link key={href} href={href} className="lift flex items-center justify-between gap-3 rounded-xl bg-card/70 p-4"><span><b>{t}</b><br /><span className="text-sm text-slate">{sub}</span></span><span className="text-violet">→</span></Link>
           ))}
         </section>
       </div>

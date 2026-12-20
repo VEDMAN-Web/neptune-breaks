@@ -29,7 +29,7 @@ export default async function AdminHome() {
   ];
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
+      <h1 className="text-3xl font-bold">Overview</h1>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(([k, v, tip]) => <div key={k} className="glass rounded-[22px] p-5"><div className="flex items-center text-sm font-semibold text-slate">{k}<Tip text={tip} /></div><div className="num mt-1 text-3xl font-bold">{v}</div></div>)}
       </div>
@@ -37,7 +37,7 @@ export default async function AdminHome() {
         <h2 className="mb-3 text-lg font-bold">Live right now</h2>
         {live.length === 0 ? <p className="text-slate">No shows are live.</p> : (
           <ul className="flex flex-col gap-2">{live.map((s) => (
-            <li key={String(s._id)} className="flex items-center gap-3 rounded-xl bg-white/60 p-2">
+            <li key={String(s._id)} className="flex items-center gap-3 rounded-xl bg-card/60 p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {s.cover && <img src={s.cover} alt="" className="h-12 w-20 rounded-lg object-cover" />}
               <b className="flex-1 truncate">{s.title}</b>
