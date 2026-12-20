@@ -25,6 +25,9 @@ a { color: inherit; text-decoration: none; }
 }
 
 @layer components {
+.tip { position: relative; display: inline-flex; margin-left: .35rem; }
+.tip > span { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); width: 240px; padding: 10px 12px; border-radius: 12px; background: var(--color-ink); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s cubic-bezier(.23,1,.32,1); z-index: 30; text-align: left; letter-spacing: 0; text-transform: none; }
+.tip:hover > span, .tip:focus-within > span { opacity: 1; transform: translateX(-50%); }
 .glass { background: rgba(255,255,255,.62); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 14px 32px -18px rgba(76,60,170,.3); }
 .frost { background: rgba(255,255,255,.86); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid rgba(255,255,255,.9); box-shadow: inset 0 1px 0 #fff, 0 -10px 36px -16px rgba(76,60,170,.3); }
 .gold { background: linear-gradient(135deg,#FFF0BF 0%,#FBD36B 38%,#F0B23E 72%,#FFE29A 100%); color: #2B1A00; position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 12px 28px -12px rgba(214,150,30,.8); }

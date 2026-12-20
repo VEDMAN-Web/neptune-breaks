@@ -61,3 +61,43 @@ export async function charge(card: Card | null, amountCents: number, idemKey: st
     return { ok: false, reason: err.code === 'card_declined' ? 'Your card was declined' : 'The payment did not go through' };
   }
 }
+
+/* ---------------- sellers: Stripe Connect (identity + bank), payouts, refunds ---------------- */
+
+/** Starts or resumes Stripe's own onboarding page, where the seller adds ID and bank details. */
+export async function connectOnboarding(existing: string | null, email: string, returnPath: string): Promise<{ accountId: string; url: string }> {
+  const s = stripe();
+  const accountId = existing ?? (await s.accounts.create({ type: 'express', email, country: 'US', capabilities: { transfers: { requested: true } } })).id;
+  const base = process.env.PUBLIC_URL || 'http://localhost:3000';
+  const link = await s.accountLinks.create({ account: accountId, type: 'account_onboarding', refresh_url: `${base}${returnPath}`, return_url: `${base}/api/sell/stripe-return?next=${encodeURIComponent(returnPath)}` });
+  return { accountId, url: link.url };
+}
+
+export async function connectReady(accountId: string): Promise<boolean> {
+  const a = await stripe().accounts.retrieve(accountId);
+  return !!a.details_submitted && !!a.payouts_enabled;
+}
+
+/** Sends a seller their money. Test mode records a fake transfer. */
+export async function transfer(accountId: string | null | undefined, amountCents: number, idemKey: string, group: string): Promise<ChargeResult> {
+  if (!stripeEnabled()) return { ok: true, ref: `fake_tr_${idemKey}` };
+  if (!accountId) return { ok: false, reason: 'Seller has not finished payout setup' };
+  try {
+    const t = await stripe().transfers.create({ amount: amountCents, currency: 'usd', destination: accountId, transfer_group: group }, { idempotencyKey: idemKey });
+    return { ok: true, ref: t.id };
+  } catch {
+    return { ok: false, reason: 'The payout did not go through' };
+  }
+}
+
+/** Refunds part or all of a payment back to the buyer's card. */
+export async function refund(paymentRef: string | null, amountCents: number, idemKey: string): Promise<ChargeResult> {
+  if (!paymentRef) return { ok: false, reason: 'No payment to refund' };
+  if (paymentRef.startsWith('fake_')) return { ok: true, ref: `fake_re_${idemKey}` };
+  try {
+    const r = await stripe().refunds.create({ payment_intent: paymentRef, amount: amountCents }, { idempotencyKey: idemKey });
+    return { ok: true, ref: r.id };
+  } catch {
+    return { ok: false, reason: 'The refund did not go through' };
+  }
+}

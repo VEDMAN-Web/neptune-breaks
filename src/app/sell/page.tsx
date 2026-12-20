@@ -1,19 +1,55 @@
+import Link from 'next/link';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Blobs } from '@/components/Blobs';
+import { ApplyForm } from '@/components/sell/ApplyForm';
+import { currentUser } from '@/lib/auth';
+import { cols } from '@/lib/db';
+import { stripeEnabled } from '@/server/payments';
 
+export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Sell on Neptune' };
 
-export default function Sell() {
+export default async function Sell() {
+  const u = await currentUser();
+  const app = u ? await (await cols()).applications.findOne({ userId: u._id }, { sort: { createdAt: -1 } }) : null;
+  const submitted = app && app.agreedAt.getTime() > 0;
   return (
     <div className="relative min-h-screen overflow-hidden">
       <Blobs />
       <div className="relative mx-auto flex max-w-[960px] flex-col gap-6 px-4 pt-4 sm:px-8">
         <SiteHeader />
-        <h1 className="text-[clamp(40px,5vw,60px)] font-bold leading-none tracking-[-0.035em]">Run your breaks on Neptune.</h1>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/site/studio-2.webp" alt="A camera on a tripod, ready to stream a break" className="h-72 w-full rounded-[28px] object-cover shadow-[0_30px_70px_-40px_rgba(76,60,170,.6)]" />
-        <p className="max-w-xl text-lg text-slate">Seller applications open soon: identity and payouts through Stripe, a 5-step show planner and a host console built for live breaks.</p>
+        <section className="relative overflow-hidden rounded-[32px] text-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/img/site/studio-2.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#2C1E8F]/90 via-[#5B45F0]/70 to-transparent" />
+          <div className="relative flex flex-col gap-3 p-8 sm:p-12">
+            <h1 className="max-w-lg text-[clamp(36px,5vw,56px)] font-bold leading-none tracking-[-0.035em]">Run your breaks on Neptune.</h1>
+            <p className="max-w-md text-lg text-white/85">Go live, sell spots and singles, ship one box per buyer, get paid after delivery.</p>
+          </div>
+        </section>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[['/img/site/box-aurora.webp', 'Plan a show in minutes'], ['/img/site/studio.webp', 'Host console built for breaks'], ['/img/cards/2023-aurora-jalen-calloway-psa-10-slab.webp', 'List graded singles']].map(([img, t]) => (
+            <div key={t} className="glass overflow-hidden rounded-[22px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img} alt="" className="h-36 w-full bg-gradient-to-br from-[#F1ECFF] to-white object-contain p-2" loading="lazy" />
+              <p className="p-4 font-semibold">{t}</p>
+            </div>
+          ))}
+        </div>
+        {!u ? (
+          <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[24px] p-6"><p className="font-semibold">Join free first, then apply in 3 short steps.</p><Link href="/join?next=/sell" className="btn gold px-6 font-bold">Join to apply</Link></div>
+        ) : u.sellerId ? (
+          <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[24px] p-6"><p className="font-semibold">You’re a seller.</p><Link href="/studio" className="btn btn-dark px-6">Open seller studio</Link></div>
+        ) : app?.status === 'pending' && submitted ? (
+          <div className="glass rounded-[24px] p-6"><p className="text-lg font-bold">Application sent ✓</p><p className="text-slate">We review new sellers within 2 business days and email you either way.</p></div>
+        ) : (
+          <>
+            {app?.status === 'rejected' && <p className="rounded-xl bg-[#FFE8EC] p-4 text-sm">Your last application was not approved{app.note ? `: ${app.note}` : '.'} You can apply again.</p>}
+            <ApplyForm stripeOn={stripeEnabled()} payoutsReady={!!app?.payoutsReady}
+              initial={{ businessName: app?.businessName ?? '', city: app?.city ?? '', bio: app?.bio ?? '', links: app?.links ?? '', experience: app?.experience ?? '' }} />
+          </>
+        )}
         <SiteFooter />
       </div>
     </div>

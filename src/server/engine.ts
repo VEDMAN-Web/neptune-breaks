@@ -5,6 +5,7 @@ import { commitmentFor, hashEntries, newSeed, pickWinnerIndex } from './auction/
 import { cols, rules, type Item, type Order, type Show, type User } from '@/lib/db';
 import { charge } from './payments';
 import { notify } from './notify';
+import { recordPayout } from './seller';
 import { readiness } from '@/lib/session';
 
 const PAY_WINDOW_MS = 24 * 3_600_000;
@@ -326,6 +327,7 @@ export class Engine {
       : { status: 'payment_failed', failReason: res.reason, payDueAt: order.payDueAt ?? new Date(Date.now() + PAY_WINDOW_MS) };
     await c.orders.updateOne({ _id: order._id }, { $set: set });
     const next = { ...order, ...set } as Order;
+    if (next.status === 'paid') await recordPayout(next);
     this.io.to(this.userRoom(order.buyerId)).emit('order', { id: String(order._id), status: next.status, totalCents: next.totalCents });
     const total = `$${(next.totalCents / 100).toFixed(2)}`;
     void notify([order.buyerId], next.status === 'paid'

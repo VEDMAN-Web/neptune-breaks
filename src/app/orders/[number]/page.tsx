@@ -4,6 +4,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Blobs } from '@/components/Blobs';
 import { ReportProblem } from '@/components/account/ReportProblem';
+import { ReceivedButton } from '@/components/account/Actions';
 import { currentUser } from '@/lib/auth';
 import { cols } from '@/lib/db';
 import { usd } from '@/lib/money';
@@ -48,7 +49,12 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             </li>
           ))}
         </ol>
-        {o.tracking && <p className="glass rounded-[18px] p-4 text-sm"><b>{o.tracking.carrier}</b> tracking <span className="num font-semibold">{o.tracking.number}</span></p>}
+        {o.tracking && (
+          <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[18px] p-4 text-sm">
+            <span><b>{o.tracking.carrier}</b> tracking <span className="num font-semibold">{o.tracking.number}</span></span>
+            {f === 'shipped' && <ReceivedButton number={o.number} />}
+          </div>
+        )}
         {o.shipsWith && <p className="rounded-[18px] bg-[#DDF6EF] p-4 text-sm font-semibold text-teal-ink">This ships in the same box as your show wins, so shipping was free.</p>}
 
         <section className="glass rounded-[22px] p-5">

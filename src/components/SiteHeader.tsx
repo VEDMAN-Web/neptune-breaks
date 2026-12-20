@@ -17,7 +17,8 @@ export async function SiteHeader() {
         <Link href="/#next" className="flex items-center gap-2 rounded-xl px-3 py-2 hover:text-ink"><span className="h-2 w-2 rounded-full bg-live" />Live</Link>
         <Link href="/shop" className="rounded-xl px-3 py-2 hover:text-ink">Shop</Link>
         <Link href="/wins" className="rounded-xl px-3 py-2 hover:text-ink">Your wins</Link>
-        <Link href="/sell" className="rounded-xl px-3 py-2 hover:text-ink">Sell</Link>
+        {u?.sellerId ? <Link href="/studio" className="rounded-xl px-3 py-2 hover:text-ink">Studio</Link> : <Link href="/sell" className="rounded-xl px-3 py-2 hover:text-ink">Sell</Link>}
+        {u?.role === 'admin' && <Link href="/admin" className="rounded-xl px-3 py-2 hover:text-ink">Admin</Link>}
         <Link href="/rules" className="rounded-xl px-3 py-2 hover:text-ink">Rules</Link>
       </nav>
       {u ? (

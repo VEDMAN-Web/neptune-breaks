@@ -24,3 +24,9 @@ export function SignOut() {
     <button className="btn btn-ghost h-11" onClick={async () => { await fetch('/api/auth/signout', { method: 'POST' }); window.location.href = '/'; }}>Sign out</button>
   );
 }
+
+export function ReceivedButton({ number }: { number: string }) {
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  return <button className="btn btn-dark h-11 w-fit px-5" disabled={busy} onClick={async () => { setBusy(true); await fetch(`/api/orders/${number}/received`, { method: 'POST' }); setBusy(false); router.refresh(); }}>I got my box</button>;
+}

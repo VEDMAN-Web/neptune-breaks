@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { cols, ObjectId, rules, type Listing, type Order, type User } from '@/lib/db';
 import { charge } from './payments';
 import { notify } from './notify';
+import { recordPayout } from './seller';
 
 export const orderNumber = () => 'NB-' + randomBytes(4).toString('hex').toUpperCase().slice(0, 6);
 
@@ -87,6 +88,7 @@ export async function checkout(u: User): Promise<CheckoutResult> {
       continue;
     }
     await c.orders.insertOne({ ...order, status: 'paid', paymentRef: res.ref });
+    await recordPayout({ ...order, status: 'paid', paymentRef: res.ref });
     placed.push(order.number);
     const ids = reserved.map((l) => String(l._id));
     await c.users.updateOne({ _id: u._id }, { $pull: { cart: { listingId: { $in: reserved.map((l) => l._id) } } } });

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { readFileSync, existsSync } from 'node:fs';
 import { cols, ObjectId, type Listing, type Show, type Spot } from '../src/lib/db';
+import { SPOT_PRESETS } from '../src/lib/spots';
 
 type CatalogCard = { slug: string; player: string; sport: Listing['sport']; team: string; color: string; set: string; year: number; no: number; parallel: string; serial: string | null; rookie: boolean; grade: string; price: number };
 const manifest = JSON.parse(readFileSync(new URL('./assets/manifest.json', import.meta.url), 'utf8')) as Record<string, CatalogCard>;
@@ -11,17 +12,7 @@ const pics = (slug: string, graded: boolean) => [`/img/cards/${slug}-front.webp`
  * Demo data: the Neptune Breaks seller, Andrew's host login and a few shows.
  * Safe to run again: it wipes the demo shows and their auctions, orders and chat first.
  */
-const TEAMS: Array<[string, string, string]> = [
-  ['ARI', 'Arizona', '#97233F'], ['ATL', 'Atlanta', '#A71930'], ['BAL', 'Baltimore', '#241773'], ['BUF', 'Buffalo', '#00338D'],
-  ['CAR', 'Carolina', '#0085CA'], ['CHI', 'Chicago', '#0B162A'], ['CIN', 'Cincinnati', '#FB4F14'], ['CLE', 'Cleveland', '#311D00'],
-  ['DAL', 'Dallas', '#003594'], ['DEN', 'Denver', '#FB4F14'], ['DET', 'Detroit', '#0076B6'], ['GB', 'Green Bay', '#203731'],
-  ['HOU', 'Houston', '#03202F'], ['IND', 'Indianapolis', '#002C5F'], ['JAX', 'Jacksonville', '#006778'], ['KC', 'Kansas City', '#C8102E'],
-  ['LV', 'Las Vegas', '#232323'], ['LAC', 'LA (AFC)', '#0080C6'], ['LAR', 'LA (NFC)', '#003594'], ['MIA', 'Miami', '#008E97'],
-  ['MIN', 'Minnesota', '#4F2683'], ['NE', 'New England', '#002244'], ['NO', 'New Orleans', '#9F8958'], ['NYJ', 'NY (AFC)', '#125740'],
-  ['NYG', 'NY (NFC)', '#0B2265'], ['PHI', 'Philadelphia', '#004C54'], ['PIT', 'Pittsburgh', '#101820'], ['SF', 'San Francisco', '#AA0000'],
-  ['SEA', 'Seattle', '#002244'], ['TB', 'Tampa Bay', '#D50A0A'], ['TEN', 'Tennessee', '#0C2340'], ['WAS', 'Washington', '#5A1414'],
-];
-const spots: Spot[] = TEAMS.map(([key, name, color]) => ({ key, name, color }));
+const spots: Spot[] = SPOT_PRESETS.football.spots;
 
 const HOST_EMAIL = process.env.SEED_HOST_EMAIL || 'host@neptunebreaks.test';
 
@@ -50,6 +41,11 @@ async function main() {
     { upsert: true },
   );
 
+  await c.users.updateOne(
+    { email: process.env.SEED_ADMIN_EMAIL || 'admin@neptunebreaks.test' },
+    { $set: { role: 'admin', username: 'andrew_admin', dob: '1985-01-01', agreedAt: new Date(), spendLimitCents: null }, $setOnInsert: { _id: new ObjectId(), sellerId: null, card: null, reminders: [], stars: {}, createdAt: new Date() } },
+    { upsert: true },
+  );
   const old = await c.shows.find({ sellerId: { $in: [seller._id, coast._id] } }).project({ _id: 1 }).toArray();
   const ids = old.map((s) => s._id);
   await Promise.all([
@@ -59,6 +55,8 @@ async function main() {
   await c.shows.deleteMany({ _id: { $in: ids } });
   await c.listings.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
   await c.orders.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
+  await c.payouts.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
+  await c.cases.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
 
   const cards = Object.values(manifest);
   const listings: Listing[] = cards.map((k, i) => ({

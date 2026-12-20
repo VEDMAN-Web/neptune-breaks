@@ -49,7 +49,50 @@ export interface User {
 export interface LoginCode { email: string; hash: string; expiresAt: Date; tries: number }
 export interface Session { _id: string; userId: ObjectId; expiresAt: Date }
 
-export interface Seller { _id: ObjectId; slug: string; name: string; city: string; verified: boolean; banner?: string | null; bio?: string; createdAt: Date }
+export interface Seller {
+  _id: ObjectId; slug: string; name: string; city: string; verified: boolean; banner?: string | null; bio?: string;
+  /** Stripe Connect account that receives payouts. */
+  stripeAccountId?: string | null;
+  payoutsReady?: boolean;
+  suspended?: boolean;
+  createdAt: Date;
+}
+
+export interface Application {
+  _id: ObjectId;
+  userId: ObjectId;
+  businessName: string;
+  city: string;
+  bio: string;
+  links: string;
+  experience: string;
+  stripeAccountId: string | null;
+  payoutsReady: boolean;
+  agreedAt: Date;
+  status: 'pending' | 'approved' | 'rejected';
+  note: string | null;
+  createdAt: Date;
+  decidedAt: Date | null;
+}
+
+/** Money owed to a seller for one order: the order total minus the platform fee, paid after delivery. */
+export interface Payout {
+  _id: ObjectId;
+  sellerId: ObjectId;
+  orderId: ObjectId;
+  orderNumber: string;
+  grossCents: number;
+  feeCents: number;
+  refundCents: number;
+  netCents: number;
+  status: 'waiting' | 'ready' | 'paid' | 'held';
+  availableAt: Date | null;
+  paidAt: Date | null;
+  transferId: string | null;
+  createdAt: Date;
+}
+
+export interface Message { _id: ObjectId; thread: string; buyerId: ObjectId; sellerId: ObjectId; from: 'buyer' | 'seller'; text: string; at: Date; readBy: string[] }
 
 export interface Spot { key: string; name: string; color: string }
 
@@ -168,6 +211,8 @@ export interface Case {
   status: 'open' | 'seller_replied' | 'refunded' | 'closed';
   messages: Array<{ from: 'buyer' | 'seller' | 'admin'; text: string; at: Date }>;
   replyBy: Date;
+  /** Set once an admin has been told the seller did not answer in time. */
+  escalated?: boolean;
   createdAt: Date;
 }
 
@@ -203,6 +248,10 @@ export async function cols() {
     listings: d.collection<Listing>('listings'),
     notices: d.collection<Notice>('notices'),
     cases: d.collection<Case>('cases'),
+    applications: d.collection<Application>('applications'),
+    payouts: d.collection<Payout>('payouts'),
+    messages: d.collection<Message>('messages'),
+    settings: d.collection<SettingsDoc>('settings'),
   };
   g.__indexed ??= indexes(c).catch((e) => { g.__indexed = undefined; throw e; });
   await g.__indexed;
@@ -214,6 +263,7 @@ async function indexes(c: {
   sellers: import('mongodb').Collection<Seller>; shows: import('mongodb').Collection<Show>; items: import('mongodb').Collection<Item>;
   bids: import('mongodb').Collection<Bid>; chat: import('mongodb').Collection<Chat>; orders: import('mongodb').Collection<Order>; giveaways: import('mongodb').Collection<Giveaway>;
   listings: import('mongodb').Collection<Listing>; notices: import('mongodb').Collection<Notice>; cases: import('mongodb').Collection<Case>;
+  applications: import('mongodb').Collection<Application>; payouts: import('mongodb').Collection<Payout>; messages: import('mongodb').Collection<Message>;
 }) {
   await Promise.all([
     c.users.createIndex({ email: 1 }, { unique: true }),
@@ -240,12 +290,38 @@ async function indexes(c: {
     c.notices.createIndex({ userId: 1, createdAt: -1 }),
     c.cases.createIndex({ orderId: 1 }),
     c.cases.createIndex({ status: 1, replyBy: 1 }),
+    c.applications.createIndex({ userId: 1 }),
+    c.applications.createIndex({ status: 1, createdAt: 1 }),
+    c.payouts.createIndex({ orderId: 1 }, { unique: true }),
+    c.payouts.createIndex({ sellerId: 1, status: 1 }),
+    c.messages.createIndex({ thread: 1, at: 1 }),
+    c.messages.createIndex({ sellerId: 1, at: -1 }),
+    c.messages.createIndex({ buyerId: 1, at: -1 }),
   ]);
 }
 
-/** Platform rules. Andrew will edit these from the admin panel in a later phase. */
-export async function rules() {
-  return { newAccountLimitCents: settings.newAccountLimitCents, shippingCents: settings.shippingPerShowCents, antiSnipe: true };
+/** Platform rules Andrew can change in the admin panel. Defaults come from env until he saves them. */
+export interface SettingsDoc {
+  _id: 'rules';
+  /** Platform fee in percent of each order's item total. Andrew sets this; 0 until he does. */
+  feePercent: number;
+  shippingCents: number;
+  newAccountLimitCents: number;
+  antiSnipe: boolean;
+  payoutHoldDays: number;
+  updatedAt: Date;
+  updatedBy: string | null;
+}
+
+export async function rules(): Promise<Omit<SettingsDoc, '_id' | 'updatedAt' | 'updatedBy'>> {
+  const d = await (await db()).collection<SettingsDoc>('settings').findOne({ _id: 'rules' });
+  return {
+    feePercent: d?.feePercent ?? settings.feePercent,
+    shippingCents: d?.shippingCents ?? settings.shippingPerShowCents,
+    newAccountLimitCents: d?.newAccountLimitCents ?? settings.newAccountLimitCents,
+    antiSnipe: d?.antiSnipe ?? true,
+    payoutHoldDays: d?.payoutHoldDays ?? settings.payoutHoldDays,
+  };
 }
 
 export const oid = (s: string) => (ObjectId.isValid(s) ? new ObjectId(s) : null);

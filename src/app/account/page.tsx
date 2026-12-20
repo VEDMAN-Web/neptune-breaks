@@ -38,7 +38,7 @@ export default async function Account() {
 
         {hosting.length > 0 && (
           <section className="glass rounded-[22px] p-5">
-            <h2 className="mb-2 text-xl font-bold">Your shows (host)</h2>
+            <div className="mb-2 flex items-center justify-between"><h2 className="text-xl font-bold">Your shows (host)</h2><Link href="/studio" className="btn btn-dark h-10 text-sm">Seller studio</Link></div>
             <ul className="divide-y divide-ink/5">{hosting.map((s) => (
               <li key={String(s._id)} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><span><b className="font-semibold">{s.title}</b><br /><span className="text-sm text-slate">{s.status === 'live' ? 'Live now' : fullWhen(s.startsAt)}</span></span>
                 <Link href={`/host/${s.slug}`} className="btn btn-dark h-10 text-sm">Open host console</Link></li>

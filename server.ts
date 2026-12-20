@@ -4,6 +4,7 @@ import next from 'next';
 import { Server } from 'socket.io';
 import { Engine, setEngine } from './src/server/engine';
 import { setIo } from './src/server/notify';
+import { runJobs } from './src/server/jobs';
 import { SESSION_COOKIE, userFromToken } from './src/lib/session';
 
 /**
@@ -38,3 +39,6 @@ io.on('connection', (socket) => {
 });
 
 http.listen(port, () => console.log(`Neptune Breaks on http://localhost:${port}`));
+const chores = () => runJobs().catch((e) => console.error('jobs', e));
+setInterval(chores, 5 * 60_000);
+setTimeout(chores, 10_000);
