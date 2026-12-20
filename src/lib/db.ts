@@ -36,13 +36,20 @@ export interface User {
   reminders: ObjectId[];
   /** Starred team keys per show id. */
   stars: Record<string, string[]>;
+  /** Shop: listings saved for later, cart lines, sellers followed. Older accounts may not have them yet. */
+  watch?: ObjectId[];
+  cart?: Array<{ listingId: ObjectId; addedAt: Date }>;
+  following?: ObjectId[];
+  /** Email for important events (show live, payment problems, shipping). */
+  emailAlerts?: boolean;
+  muted?: boolean;
   createdAt: Date;
 }
 
 export interface LoginCode { email: string; hash: string; expiresAt: Date; tries: number }
 export interface Session { _id: string; userId: ObjectId; expiresAt: Date }
 
-export interface Seller { _id: ObjectId; slug: string; name: string; city: string; verified: boolean; createdAt: Date }
+export interface Seller { _id: ObjectId; slug: string; name: string; city: string; verified: boolean; banner?: string | null; bio?: string; createdAt: Date }
 
 export interface Spot { key: string; name: string; color: string }
 
@@ -55,7 +62,9 @@ export interface Show {
   startsAt: Date;
   status: 'scheduled' | 'live' | 'ended';
   boxNote: string;
-  art: string; // CSS gradient for tiles
+  art: string; // CSS gradient, used when there is no cover picture
+  /** Cover picture for tiles and the shared show page. */
+  cover?: string | null;
   spots: Spot[];
   /** Daily.co room URL, wired up in a later phase. */
   videoUrl: string | null;
@@ -91,13 +100,24 @@ export interface Item {
 export interface Bid { itemId: ObjectId; showId: ObjectId; userId: string; kind: 'bid' | 'max' | 'buy_now'; amountCents: number; accepted: boolean; seq: number; at: Date }
 export interface Chat { showId: ObjectId; userId: string; name: string; text: string; host: boolean; at: Date }
 
+export type Fulfilment = 'unfulfilled' | 'packed' | 'shipped' | 'delivered';
+
 export interface Order {
   _id: ObjectId;
   number: string;
+  /** 'show' = wins from a live show (one per buyer per show); 'shop' = a store checkout. */
+  kind?: 'show' | 'shop';
+  /** Set for show orders. Shop orders get a fresh id so the one-per-show rule never blocks them. */
   showId: ObjectId;
   sellerId: ObjectId;
   buyerId: ObjectId;
   lines: Array<{ itemId: ObjectId; name: string; cents: number }>;
+  /** Shop orders that ride in the buyer's show box: shipping is free and the seller packs them together. */
+  shipsWith?: ObjectId | null;
+  fulfilment?: Fulfilment;
+  tracking?: { carrier: string; number: string } | null;
+  shippedAt?: Date | null;
+  deliveredAt?: Date | null;
   itemsCents: number;
   shippingCents: number;
   totalCents: number;
@@ -105,6 +125,49 @@ export interface Order {
   payDueAt: Date | null;
   paymentRef: string | null;
   failReason: string | null;
+  createdAt: Date;
+}
+
+export interface Listing {
+  _id: ObjectId;
+  slug: string;
+  sellerId: ObjectId;
+  title: string;
+  player: string;
+  sport: 'Basketball' | 'Football' | 'Baseball' | 'Soccer' | 'Pokémon' | 'Other';
+  year: number;
+  set: string;
+  grade: string; // e.g. "PSA 10", "Raw"
+  priceCents: number;
+  status: 'active' | 'sold' | 'draft';
+  art: string; // placeholder gradient until photo upload
+  photos: string[];
+  description: string;
+  createdAt: Date;
+  soldAt: Date | null;
+}
+
+export interface Notice {
+  _id: ObjectId;
+  userId: ObjectId;
+  kind: 'live' | 'won' | 'paid' | 'payment_failed' | 'shipped' | 'delivered' | 'price_drop' | 'case' | 'giveaway' | 'seller';
+  title: string;
+  body: string;
+  href: string;
+  readAt: Date | null;
+  createdAt: Date;
+}
+
+/** A buyer's problem with an order. The seller has 2 days to answer before an admin steps in. */
+export interface Case {
+  _id: ObjectId;
+  orderId: ObjectId;
+  buyerId: ObjectId;
+  sellerId: ObjectId;
+  reason: 'damaged' | 'wrong_item' | 'missing_item' | 'not_arrived' | 'other';
+  status: 'open' | 'seller_replied' | 'refunded' | 'closed';
+  messages: Array<{ from: 'buyer' | 'seller' | 'admin'; text: string; at: Date }>;
+  replyBy: Date;
   createdAt: Date;
 }
 
@@ -137,6 +200,9 @@ export async function cols() {
     chat: d.collection<Chat>('chat'),
     orders: d.collection<Order>('orders'),
     giveaways: d.collection<Giveaway>('giveaways'),
+    listings: d.collection<Listing>('listings'),
+    notices: d.collection<Notice>('notices'),
+    cases: d.collection<Case>('cases'),
   };
   g.__indexed ??= indexes(c).catch((e) => { g.__indexed = undefined; throw e; });
   await g.__indexed;
@@ -147,6 +213,7 @@ async function indexes(c: {
   users: import('mongodb').Collection<User>; codes: import('mongodb').Collection<LoginCode>; sessions: import('mongodb').Collection<Session>;
   sellers: import('mongodb').Collection<Seller>; shows: import('mongodb').Collection<Show>; items: import('mongodb').Collection<Item>;
   bids: import('mongodb').Collection<Bid>; chat: import('mongodb').Collection<Chat>; orders: import('mongodb').Collection<Order>; giveaways: import('mongodb').Collection<Giveaway>;
+  listings: import('mongodb').Collection<Listing>; notices: import('mongodb').Collection<Notice>; cases: import('mongodb').Collection<Case>;
 }) {
   await Promise.all([
     c.users.createIndex({ email: 1 }, { unique: true }),
@@ -166,6 +233,13 @@ async function indexes(c: {
     c.orders.createIndex({ showId: 1, buyerId: 1 }, { unique: true }),
     c.orders.createIndex({ buyerId: 1, createdAt: -1 }),
     c.giveaways.createIndex({ showId: 1, createdAt: -1 }),
+    c.listings.createIndex({ slug: 1 }, { unique: true }),
+    c.listings.createIndex({ status: 1, createdAt: -1 }),
+    c.listings.createIndex({ sellerId: 1, status: 1 }),
+    c.listings.createIndex({ title: 'text', player: 'text', set: 'text' }),
+    c.notices.createIndex({ userId: 1, createdAt: -1 }),
+    c.cases.createIndex({ orderId: 1 }),
+    c.cases.createIndex({ status: 1, replyBy: 1 }),
   ]);
 }
 

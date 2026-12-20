@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import next from 'next';
 import { Server } from 'socket.io';
 import { Engine, setEngine } from './src/server/engine';
+import { setIo } from './src/server/notify';
 import { SESSION_COOKIE, userFromToken } from './src/lib/session';
 
 /**
@@ -25,6 +26,7 @@ function cookieValue(header: string | undefined, name: string): string | null {
 await app.prepare();
 const http = createServer((req, res) => void handle(req, res));
 const io = new Server(http, { path: '/rt', serveClient: false, cors: { origin: false } });
+setIo(io);
 const engine = new Engine(io);
 setEngine(engine);
 await engine.restore();

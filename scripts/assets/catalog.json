@@ -1,0 +1,29 @@
+{
+  "sets": ["Aurora", "Nova", "Halo", "Vertex", "Summit", "Eclipse"],
+  "listings": [
+    { "player": "Jalen Calloway", "sport": "Football", "team": "Dallas", "color": "#1C3F94", "photo": "fb2", "set": "Aurora", "year": 2023, "no": 212, "parallel": "silver", "serial": null, "rookie": true, "grade": "PSA 10", "price": 41200 },
+    { "player": "Marcus Ortega", "sport": "Baseball", "team": "Los Angeles", "color": "#9E1B32", "photo": "ba4", "set": "Nova", "year": 2024, "no": 88, "parallel": "gold", "serial": "/99", "rookie": false, "grade": "BGS 9.5", "price": 18600 },
+    { "player": "Devon Kim", "sport": "Basketball", "team": "Seattle", "color": "#0B6E4F", "photo": "bb5", "set": "Halo", "year": 2024, "no": 31, "parallel": "green", "serial": null, "rookie": true, "grade": "PSA 9", "price": 23800 },
+    { "player": "Tre Banks", "sport": "Football", "team": "Miami", "color": "#008E97", "photo": "fb9", "set": "Vertex", "year": 2023, "no": 140, "parallel": "green", "serial": null, "rookie": true, "grade": "PSA 10", "price": 9200 },
+    { "player": "Andre Duval", "sport": "Basketball", "team": "Chicago", "color": "#B22234", "photo": "bb1", "set": "Aurora", "year": 2025, "no": 7, "parallel": "gold", "serial": "/10", "rookie": false, "grade": "PSA 10", "price": 125000 },
+    { "player": "Leo Reyes", "sport": "Soccer", "team": "Austin", "color": "#00A651", "photo": "sc3", "set": "Summit", "year": 2024, "no": 16, "parallel": "base", "serial": null, "rookie": true, "grade": "Raw", "price": 6400 },
+    { "player": "Cole Whitaker", "sport": "Baseball", "team": "Boston", "color": "#0C2340", "photo": "ba1", "set": "Eclipse", "year": 2025, "no": 52, "parallel": "silver", "serial": null, "rookie": true, "grade": "PSA 10", "price": 15500 },
+    { "player": "Isaiah Grant", "sport": "Football", "team": "Kansas City", "color": "#C8102E", "photo": "fb5", "set": "Nova", "year": 2024, "no": 13, "parallel": "base", "serial": null, "rookie": false, "grade": "PSA 9", "price": 4800 },
+    { "player": "Nico Alvarez", "sport": "Soccer", "team": "Seattle", "color": "#5D9741", "photo": "sc4", "set": "Halo", "year": 2025, "no": 9, "parallel": "gold", "serial": "/25", "rookie": true, "grade": "PSA 10", "price": 32000 },
+    { "player": "Ty Robinson", "sport": "Basketball", "team": "Denver", "color": "#0E2240", "photo": "bb4", "set": "Vertex", "year": 2023, "no": 22, "parallel": "silver", "serial": null, "rookie": false, "grade": "BGS 9", "price": 7400 },
+    { "player": "Ryan Hollis", "sport": "Baseball", "team": "Atlanta", "color": "#CE1141", "photo": "ba5", "set": "Aurora", "year": 2024, "no": 61, "parallel": "green", "serial": "/75", "rookie": true, "grade": "PSA 10", "price": 27500 },
+    { "player": "Darius Cole", "sport": "Football", "team": "Detroit", "color": "#0076B6", "photo": "fb3", "set": "Summit", "year": 2025, "no": 101, "parallel": "silver", "serial": null, "rookie": true, "grade": "Raw", "price": 3900 },
+    { "player": "Mateo Silva", "sport": "Soccer", "team": "Miami", "color": "#F7B5CD", "photo": "sc2", "set": "Eclipse", "year": 2024, "no": 10, "parallel": "silver", "serial": null, "rookie": false, "grade": "PSA 9", "price": 5600 },
+    { "player": "Jordan Pierce", "sport": "Basketball", "team": "Phoenix", "color": "#E56020", "photo": "bb6", "set": "Summit", "year": 2025, "no": 3, "parallel": "gold", "serial": "/50", "rookie": true, "grade": "PSA 10", "price": 64000 },
+    { "player": "Eli Brooks", "sport": "Baseball", "team": "San Diego", "color": "#2F241D", "photo": "ba8", "set": "Halo", "year": 2023, "no": 44, "parallel": "base", "serial": null, "rookie": false, "grade": "Raw", "price": 2200 },
+    { "player": "Quinn Harper", "sport": "Football", "team": "Buffalo", "color": "#00338D", "photo": "fb7", "set": "Eclipse", "year": 2024, "no": 9, "parallel": "gold", "serial": "/99", "rookie": false, "grade": "PSA 10", "price": 21000 },
+    { "player": "Sam Okafor", "sport": "Football", "team": "Las Vegas", "color": "#111111", "photo": "fb4", "set": "Halo", "year": 2025, "no": 20, "parallel": "silver", "serial": null, "rookie": true, "grade": "PSA 9", "price": 8800 },
+    { "player": "Victor Lindqvist", "sport": "Baseball", "team": "Philadelphia", "color": "#E81828", "photo": "ba6", "set": "Vertex", "year": 2025, "no": 27, "parallel": "silver", "serial": null, "rookie": true, "grade": "PSA 10", "price": 13400 },
+    { "player": "Kai Mendes", "sport": "Soccer", "team": "New York", "color": "#1B3D8F", "photo": "sc6", "set": "Aurora", "year": 2025, "no": 8, "parallel": "green", "serial": null, "rookie": true, "grade": "BGS 9.5", "price": 11800 },
+    { "player": "Brandon Achebe", "sport": "Basketball", "team": "Houston", "color": "#BA0C2F", "photo": "bb2", "set": "Eclipse", "year": 2024, "no": 15, "parallel": "base", "serial": null, "rookie": false, "grade": "Raw", "price": 1800 },
+    { "player": "Owen Tate", "sport": "Baseball", "team": "Tampa", "color": "#092C5C", "photo": "ba3", "set": "Summit", "year": 2024, "no": 39, "parallel": "gold", "serial": "/10", "rookie": false, "grade": "PSA 9", "price": 34500 },
+    { "player": "Rashad Vaughn", "sport": "Football", "team": "Pittsburgh", "color": "#FFB612", "photo": "fb6", "set": "Aurora", "year": 2025, "no": 77, "parallel": "silver", "serial": null, "rookie": true, "grade": "PSA 10", "price": 19900 },
+    { "player": "Felix Moreau", "sport": "Soccer", "team": "Atlanta", "color": "#80000A", "photo": "sc5", "set": "Nova", "year": 2023, "no": 4, "parallel": "base", "serial": null, "rookie": false, "grade": "PSA 8", "price": 2900 },
+    { "player": "Chase Donovan", "sport": "Baseball", "team": "Chicago", "color": "#0E3386", "photo": "ba9", "set": "Halo", "year": 2025, "no": 27, "parallel": "green", "serial": "/75", "rookie": true, "grade": "PSA 10", "price": 22600 }
+  ]
+}

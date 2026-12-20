@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { Blobs } from '@/components/Blobs';
 import { CardSection } from '@/components/account/CardSection';
 import { SignOut } from '@/components/account/Actions';
+import { ListingTile } from '@/components/shop/ListingTile';
 import { currentUser } from '@/lib/auth';
 import { cols } from '@/lib/db';
 import { fullWhen } from '@/lib/time';
@@ -17,9 +18,10 @@ export default async function Account() {
   if (!u) redirect('/join?mode=signin&next=/account');
   if (!u.username) redirect('/join?next=/account');
   const c = await cols();
-  const [reminded, hosting] = await Promise.all([
+  const [reminded, hosting, watched] = await Promise.all([
     c.shows.find({ _id: { $in: u.reminders }, status: { $ne: 'ended' } }).sort({ startsAt: 1 }).toArray(),
     u.sellerId ? c.shows.find({ sellerId: u.sellerId, status: { $ne: 'ended' } }).sort({ startsAt: 1 }).toArray() : Promise.resolve([]),
+    c.listings.find({ _id: { $in: u.watch ?? [] } }).toArray(),
   ]);
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -45,10 +47,19 @@ export default async function Account() {
         )}
 
         <section className="glass rounded-[22px] p-5">
+          <h2 className="mb-3 text-xl font-bold">Watchlist</h2>
+          {watched.length === 0 ? <p className="text-slate">Tap “Watch this card” on any card to save it here. <Link className="font-semibold text-violet" href="/shop">Shop →</Link></p>
+            : <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">{watched.map((l) => <ListingTile key={String(l._id)} l={l} />)}</div>}
+        </section>
+
+        <section className="glass rounded-[22px] p-5">
           <h2 className="mb-2 text-xl font-bold">Reminders</h2>
           {reminded.length === 0 ? <p className="text-slate">None yet. <Link className="font-semibold text-violet" href="/#next">Find a show →</Link></p> : (
             <ul className="divide-y divide-ink/5">{reminded.map((s) => (
-              <li key={String(s._id)} className="py-2.5"><Link href={`/show/${s.slug}`} className="font-semibold">{s.title}</Link><br /><span className="text-sm text-slate">{fullWhen(s.startsAt)}</span></li>
+              <li key={String(s._id)} className="flex items-center gap-3 py-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {s.cover && <img src={s.cover} alt="" className="h-12 w-20 rounded-lg object-cover" loading="lazy" />}
+                <span><Link href={`/show/${s.slug}`} className="font-semibold">{s.title}</Link><br /><span className="text-sm text-slate">{fullWhen(s.startsAt)}</span></span></li>
             ))}</ul>
           )}
         </section>

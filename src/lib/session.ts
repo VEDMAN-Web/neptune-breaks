@@ -2,6 +2,7 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { cols, rules, type User } from './db';
+import { sendEmail } from './mail';
 
 export const SESSION_COOKIE = 'nb_session';
 const SESSION_DAYS = 30;
@@ -17,21 +18,7 @@ export async function sendCode(email: string): Promise<void> {
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
   await c.codes.deleteMany({ email });
   await c.codes.insertOne({ email, hash: sha(email + ':' + code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000), tries: 0 });
-  await deliver(email, `Your Neptune Breaks code is ${code}`, `Your sign-in code is ${code}. It works for ${CODE_MINUTES} minutes.`);
-}
-
-async function deliver(to: string, subject: string, text: string) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.log(`[email → ${to}] ${subject}`);
-    return;
-  }
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, text }),
-  });
-  if (!r.ok) throw new Error('Email could not be sent');
+  await sendEmail(email, `Your Neptune Breaks code is ${code}`, `Your sign-in code is ${code}. It works for ${CODE_MINUTES} minutes.`);
 }
 
 export type VerifyResult = { ok: true; user: User; isNew: boolean } | { ok: false; message: string };
@@ -52,7 +39,7 @@ export async function verifyCode(email: string, code: string): Promise<VerifyRes
     const r = await rules();
     user = {
       _id: new ObjectId(), email, username: null, dob: null, agreedAt: null, role: 'buyer', sellerId: null, card: null,
-      spendLimitCents: r.newAccountLimitCents, reminders: [], stars: {}, createdAt: new Date(),
+      spendLimitCents: r.newAccountLimitCents, reminders: [], stars: {}, watch: [], cart: [], following: [], emailAlerts: true, createdAt: new Date(),
     };
     await c.users.insertOne(user);
     isNew = true;

@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Blobs } from '@/components/Blobs';
-import { CardArt } from '@/components/CardArt';
+
 import { RemindButton } from '@/components/RemindButton';
 import { Countdown, CopyLink, StarTeams } from '@/components/show/ShowExtras';
 import { currentUser } from '@/lib/auth';
@@ -52,8 +52,13 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
               <CopyLink path={path} />
             </div>
           </div>
-          <div aria-hidden className="relative hidden h-[340px] min-w-0 flex-[1_1_300px] sm:block">
-            <CardArt art={show.art} className="float absolute left-1/2 top-1/2 h-[290px] w-[206px] -translate-x-1/2 -translate-y-1/2" />
+          <div aria-hidden className="relative min-w-0 flex-[1_1_380px]">
+            {show.cover
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={show.cover} alt="" className="w-full rounded-[26px] shadow-[0_30px_60px_-30px_rgba(120,60,30,.55)]" />
+              : null}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/img/site/box-${['aurora', 'nova', 'halo', 'summit'][show.slug.length % 4]}.webp`} alt="" className="float absolute -bottom-10 -right-4 hidden w-40 sm:block" />
           </div>
         </section>
 

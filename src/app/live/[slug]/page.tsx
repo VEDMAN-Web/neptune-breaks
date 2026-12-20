@@ -13,5 +13,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LivePage({ params }: { params: Promise<{ slug: string }> }) {
   const r = await showBySlug((await params).slug);
   if (!r) notFound();
-  return <LiveRoom showId={String(r.show._id)} art={r.show.art} />;
+  return <LiveRoom showId={String(r.show._id)} art={r.show.art} cover={r.show.cover ?? null} />;
 }

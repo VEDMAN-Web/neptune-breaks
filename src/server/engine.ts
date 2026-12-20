@@ -4,6 +4,7 @@ import { applyBid, closeAuction, minNextBid, withinSpendLimit, type BidKind, typ
 import { commitmentFor, hashEntries, newSeed, pickWinnerIndex } from './auction/fair';
 import { cols, rules, type Item, type Order, type Show, type User } from '@/lib/db';
 import { charge } from './payments';
+import { notify } from './notify';
 import { readiness } from '@/lib/session';
 
 const PAY_WINDOW_MS = 24 * 3_600_000;
@@ -154,8 +155,14 @@ export class Engine {
     if (error) return error;
     if (show.status === 'ended') return { ok: false, message: 'This show has ended' };
     const c = await cols();
+    const was = show.status;
     await c.shows.updateOne({ _id: show._id }, { $set: { status: 'live' } });
     this.io.to(this.room(show._id)).emit('show', { status: 'live' });
+    if (was !== 'live') {
+      // Tell everyone who set a reminder or follows this seller.
+      const fans = await c.users.find({ $or: [{ reminders: show._id }, { following: show.sellerId }] }).project<{ _id: ObjectId }>({ _id: 1 }).toArray();
+      void notify(fans.map((f) => f._id), { kind: 'live', title: `${show.title} is live`, body: 'The show you wanted has started. Jump in and grab your spot.', href: `/live/${show.slug}` }, { email: true });
+    }
     return { ok: true };
   }
 
@@ -248,7 +255,7 @@ export class Engine {
     const [won, leading, paid] = await Promise.all([
       c.items.find({ leaderId: uid, status: 'sold', orderId: null }).toArray(),
       c.items.find({ leaderId: uid, status: 'live', _id: { $ne: exceptItem } }).toArray(),
-      c.orders.find({ buyerId: new ObjectId(uid), status: { $in: ['paid', 'payment_failed'] } }).toArray(),
+      c.orders.find({ buyerId: new ObjectId(uid), status: { $in: ['paid', 'payment_failed'] }, fulfilment: { $ne: 'delivered' } }).toArray(),
     ]);
     return won.reduce((a, i) => a + (i.finalCents ?? 0), 0)
       + leading.reduce((a, i) => a + (i.leaderMaxCents ?? i.currentCents ?? 0), 0)
@@ -266,7 +273,10 @@ export class Engine {
     await c.items.updateOne({ _id: it._id }, { $set: update });
     const done = { ...it, ...update } as Item;
     this.io.to(this.room(it.showId)).emit('item', itemView(done), Date.now());
-    if (winnerId) this.io.to(this.userRoom(winnerId)).emit('won', { itemId, name: it.name, cents: finalCents });
+    if (winnerId) {
+      this.io.to(this.userRoom(winnerId)).emit('won', { itemId, name: it.name, cents: finalCents });
+      void notify([winnerId], { kind: 'won', title: `You won ${it.name}`, body: `$${((finalCents ?? 0) / 100).toFixed(2)}. You’re charged once, when the show ends.`, href: '/wins' });
+    }
   }
 
   /* ---------------- end of show: one charge per buyer ---------------- */
@@ -297,7 +307,7 @@ export class Engine {
         _id: new ObjectId(), number: 'NB-' + Math.random().toString(36).slice(2, 8).toUpperCase(), showId: show._id, sellerId: show.sellerId,
         buyerId: new ObjectId(buyerId), lines: items.map((i) => ({ itemId: i._id, name: i.name, cents: i.finalCents ?? 0 })),
         itemsCents, shippingCents: r.shippingCents, totalCents: itemsCents + r.shippingCents,
-        status: 'payment_failed', payDueAt: null, paymentRef: null, failReason: null, createdAt: new Date(),
+        status: 'payment_failed', payDueAt: null, paymentRef: null, failReason: null, kind: 'show', fulfilment: 'unfulfilled', tracking: null, shipsWith: null, createdAt: new Date(),
       };
       await c.orders.insertOne(order);
       await c.items.updateMany({ _id: { $in: items.map((i) => i._id) } }, { $set: { orderId: order._id } });
@@ -317,6 +327,10 @@ export class Engine {
     await c.orders.updateOne({ _id: order._id }, { $set: set });
     const next = { ...order, ...set } as Order;
     this.io.to(this.userRoom(order.buyerId)).emit('order', { id: String(order._id), status: next.status, totalCents: next.totalCents });
+    const total = `$${(next.totalCents / 100).toFixed(2)}`;
+    void notify([order.buyerId], next.status === 'paid'
+      ? { kind: 'paid', title: `Paid ${total} for ${order.number}`, body: 'Your box gets packed next. We’ll tell you when it ships.', href: `/orders/${order.number}` }
+      : { kind: 'payment_failed', title: 'Your card was declined', body: `Pay ${total} within 24 hours to keep your wins.`, href: '/wins' }, { email: next.status !== 'paid' });
     return next;
   }
 
@@ -396,6 +410,7 @@ export class Engine {
     await c.giveaways.updateOne({ _id: g._id }, { $set: set });
     this.io.to(this.room(g.showId)).emit('giveaway', this.giveawayView({ ...g, ...set }, null));
     this.io.to(this.userRoom(winnerId)).emit('giveaway:won', { prize: g.prize });
+    void notify([winnerId], { kind: 'giveaway', title: 'You won a giveaway', body: g.prize, href: `/fair/${String(g._id)}` });
     return { ok: true, winnerName: set.winnerName };
   }
 }

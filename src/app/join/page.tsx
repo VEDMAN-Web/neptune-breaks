@@ -19,6 +19,14 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ n
         <div className="flex flex-wrap items-center gap-10">
           <div className="flex-[1_1_360px]">
             <h1 className="text-[clamp(40px,5vw,56px)] font-bold leading-[1.02] tracking-[-0.035em]">Your seat at<br />every break.</h1>
+            <div aria-hidden className="relative my-6 hidden h-[230px] sm:block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/cards/2025-aurora-andre-duval-psa-10-front.webp" alt="" className="float absolute left-0 top-4 w-[140px] -rotate-[10deg] drop-shadow-2xl" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/cards/2023-aurora-jalen-calloway-psa-10-front.webp" alt="" className="float absolute left-[110px] top-0 w-[150px] drop-shadow-2xl [animation-delay:-2s]" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/site/box-aurora.webp" alt="" className="absolute left-[240px] top-6 w-[200px]" />
+            </div>
             <ul className="mt-5 flex flex-col gap-2.5 text-[15px] font-semibold">
               <li className="flex items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#DDF6EF] text-teal-ink" aria-hidden>✓</span>Reminders for shows you like</li>
               <li className="flex items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#DDF6EF] text-teal-ink" aria-hidden>✓</span>Free giveaways in every show</li>

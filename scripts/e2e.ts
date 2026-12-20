@@ -179,6 +179,44 @@ async function main() {
   const okRetry = await cat.api(`/api/orders/${orderId}/retry`);
   check(okRetry.json?.ok, 'after changing card, Cat pays');
 
+  // ---- Phase 2: shop, cart, shipping with the show box, notifications, follow, watch, problem report ----
+  const shop = await ann.page('/shop?sport=Football');
+  check(shop.html.includes('Shop graded cards') && shop.html.includes('/img/cards/'), 'shop lists cards with pictures');
+  const search = await ann.page('/shop?q=Calloway');
+  check(search.html.includes('Jalen Calloway'), 'search finds a player');
+  const neptune = await c.sellers.findOne({ slug: 'neptune-breaks' });
+  const coast = await c.sellers.findOne({ slug: 'coastline-cards' });
+  const nb = await c.listings.findOne({ sellerId: neptune!._id, status: 'active' });
+  const cc = await c.listings.findOne({ sellerId: coast!._id, status: 'active' });
+  const cardPage = await ann.page(`/card/${nb!.slug}`);
+  check(cardPage.html.includes('Buy now') && cardPage.html.includes('-slab.webp') || cardPage.html.includes('-back.webp'), 'card page has the buy button and several photos');
+  check((await ann.api(`/api/watch/${String(nb!._id)}`)).json?.watching === true, 'Ann watches a card');
+  check((await ann.api(`/api/follow/${String(coast!._id)}`)).json?.following === true, 'Ann follows Coastline Cards');
+  check((await ann.api('/api/cart', { listingId: String(nb!._id) })).json?.ok, 'add a Neptune card to cart');
+  check((await ann.api('/api/cart', { listingId: String(cc!._id) })).json?.ok, 'add a Coastline card to cart');
+  const cartPage = await ann.page('/cart');
+  check(cartPage.html.includes('ships with your'), 'Neptune card ships free in Ann’s show box');
+  const paid = await ann.api('/api/checkout');
+  check(paid.json?.ok && paid.json.orders.length === 2, 'checkout makes one order per seller');
+  const nbOrder = await c.orders.findOne({ number: paid.json.orders[0] });
+  const ccOrder = await c.orders.findOne({ number: paid.json.orders[1] });
+  const free = [nbOrder, ccOrder].find((o) => o?.sellerId.equals(neptune!._id));
+  const paidShip = [nbOrder, ccOrder].find((o) => o?.sellerId.equals(coast!._id));
+  check(free?.shippingCents === 0 && !!free.shipsWith, 'no shipping on the order that rides in the show box');
+  check(paidShip?.shippingCents === 600, 'flat $6 shipping from the other seller');
+  check((await c.listings.findOne({ _id: nb!._id }))?.status === 'sold', 'the card is marked sold');
+  check((await ben.api('/api/cart', { listingId: String(nb!._id) })).json?.ok === false, 'nobody else can buy a sold card');
+  const orderPage = await ann.page(`/orders/${free!.number}`);
+  check(orderPage.html.includes('same box as your show wins'), 'order page shows the shared box');
+  const rep = await ann.api(`/api/orders/${free!.number}/case`, { reason: 'damaged', text: 'Corner is bent on arrival.' });
+  check(rep.json?.ok, 'Ann reports a problem');
+  check((await ann.api(`/api/orders/${free!.number}/case`, { reason: 'damaged', text: 'Again please.' })).json?.ok === false, 'only one open problem per order');
+  const annUser = await c.users.findOne({ email: ann.email });
+  const notices = await c.notices.find({ userId: annUser!._id }).toArray();
+  check(notices.some((n) => n.kind === 'won') && notices.some((n) => n.kind === 'paid'), `Ann has win and payment notifications (${notices.length})`);
+  check((await ann.page('/notifications')).html.includes('Mark all as read'), 'notifications page works');
+  check((await ann.page('/seller/coastline-cards')).html.includes('Following'), 'seller page shows Ann follows them');
+
   for (const p of [host, ann, ben, cat]) p.sock.disconnect();
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
   process.exit(failures ? 1 : 0);

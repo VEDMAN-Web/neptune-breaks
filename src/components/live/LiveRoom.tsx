@@ -5,12 +5,11 @@ import { useShow, type Ack, type Snapshot } from '@/lib/useShow';
 import { usd } from '@/lib/money';
 import { clock } from '@/lib/clock';
 import { JoinFlow } from '@/components/JoinFlow';
-import { CardArt } from '@/components/CardArt';
 import { Logo } from '@/components/Logo';
 
 type Pending = { event: string; data: Record<string, unknown> } | null;
 
-export function LiveRoom({ showId, art }: { showId: string; art: string }) {
+export function LiveRoom({ showId, art, cover }: { showId: string; art: string; cover: string | null }) {
   const { snap, viewers, connected, toast, setToast, extendedAt, emit, now, reconnect } = useShow(showId);
   const [, tick] = useState(0);
   const [joinOpen, setJoinOpen] = useState(false);
@@ -111,9 +110,18 @@ export function LiveRoom({ showId, art }: { showId: string; art: string }) {
 
           {/* stage + bid */}
           <section className="order-1 flex flex-col gap-3 lg:order-2">
-            <div className="relative grid aspect-[4/3] place-items-center sm:aspect-[16/10] overflow-hidden rounded-[26px] border border-white/90 shadow-[0_30px_70px_-40px_rgba(76,60,170,.6)]" style={{ background: 'radial-gradient(ellipse at 60% 40%,#fff 0%,#F1ECFF 35%,#D8CCFF 100%)' }}>
-              {/* Daily.co video goes here in the video phase. */}
-              <CardArt art={spot ? `linear-gradient(160deg,${spot.color},#16173A)` : art} label={live ? live.name.toUpperCase() : undefined} className="float h-[62%] aspect-[5/7]" />
+            <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[26px] border border-white/90 bg-ink shadow-[0_30px_70px_-40px_rgba(76,60,170,.6)] sm:aspect-[16/10]">
+              {/* Daily.co video goes here in the video phase. Until then: the studio, the box and the spot up now. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/site/studio.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-ink/20" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/site/box-aurora.webp" alt="" className="float absolute bottom-[6%] left-[6%] w-[30%] max-w-[220px]" />
+              {spot
+                ? <div className="pop absolute right-[8%] top-1/2 grid aspect-[5/7] w-[26%] max-w-[190px] -translate-y-1/2 place-items-center rounded-2xl border-4 border-white/80 text-center font-bold text-white shadow-2xl" style={{ background: `linear-gradient(160deg,${spot.color},#16173A)` }}>
+                    <span><span className="block text-[clamp(28px,4vw,52px)] leading-none">{spot.key}</span><span className="mt-1 block text-xs tracking-widest opacity-90 sm:text-sm">{spot.name.toUpperCase()}</span></span>
+                  </div>
+                : cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={cover} alt="" className="absolute right-[5%] top-1/2 w-[48%] -translate-y-1/2 rounded-2xl border-4 border-white/70 shadow-2xl" />}
               <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold text-slate">Video connects in the next phase</span>
               {show.status !== 'live' && (
                 <div className="absolute inset-0 grid place-items-center bg-white/55 backdrop-blur-sm">

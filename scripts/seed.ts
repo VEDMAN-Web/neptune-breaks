@@ -1,5 +1,11 @@
 import 'dotenv/config';
-import { cols, ObjectId, type Show, type Spot } from '../src/lib/db';
+import { readFileSync, existsSync } from 'node:fs';
+import { cols, ObjectId, type Listing, type Show, type Spot } from '../src/lib/db';
+
+type CatalogCard = { slug: string; player: string; sport: Listing['sport']; team: string; color: string; set: string; year: number; no: number; parallel: string; serial: string | null; rookie: boolean; grade: string; price: number };
+const manifest = JSON.parse(readFileSync(new URL('./assets/manifest.json', import.meta.url), 'utf8')) as Record<string, CatalogCard>;
+const pics = (slug: string, graded: boolean) => [`/img/cards/${slug}-front.webp`, `/img/cards/${slug}-back.webp`, ...(graded ? [`/img/cards/${slug}-slab.webp`] : [])]
+  .filter((p) => existsSync(new URL(`../public${p}`, import.meta.url)));
 
 /**
  * Demo data: the Neptune Breaks seller, Andrew's host login and a few shows.
@@ -27,6 +33,13 @@ async function main() {
     { upsert: true, returnDocument: 'after' },
   );
   if (!seller) throw new Error('seller upsert failed');
+  await c.sellers.updateOne({ _id: seller._id }, { $set: { banner: '/img/site/studio.webp', bio: 'Team breaks, case breaks and graded singles, live from Temecula, CA.' } });
+  const coast = await c.sellers.findOneAndUpdate(
+    { slug: 'coastline-cards' },
+    { $setOnInsert: { _id: new ObjectId(), slug: 'coastline-cards', name: 'Coastline Cards', city: 'San Diego, CA', verified: true, banner: '/img/site/field.webp', bio: 'Graded rookies and low-numbered parallels.', createdAt: new Date() } },
+    { upsert: true, returnDocument: 'after' },
+  );
+  if (!coast) throw new Error('seller upsert failed');
 
   await c.users.updateOne(
     { email: HOST_EMAIL },
@@ -37,13 +50,26 @@ async function main() {
     { upsert: true },
   );
 
-  const old = await c.shows.find({ sellerId: seller._id }).project({ _id: 1 }).toArray();
+  const old = await c.shows.find({ sellerId: { $in: [seller._id, coast._id] } }).project({ _id: 1 }).toArray();
   const ids = old.map((s) => s._id);
   await Promise.all([
     c.items.deleteMany({ showId: { $in: ids } }), c.bids.deleteMany({ showId: { $in: ids } }), c.chat.deleteMany({ showId: { $in: ids } }),
     c.orders.deleteMany({ showId: { $in: ids } }), c.giveaways.deleteMany({ showId: { $in: ids } }),
   ]);
   await c.shows.deleteMany({ _id: { $in: ids } });
+  await c.listings.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
+  await c.orders.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
+
+  const cards = Object.values(manifest);
+  const listings: Listing[] = cards.map((k, i) => ({
+    _id: new ObjectId(), slug: k.slug, sellerId: i % 4 === 3 ? coast._id : seller._id,
+    title: `${k.year} ${k.set} ${k.player}${k.parallel !== 'base' ? ` ${k.parallel[0].toUpperCase()}${k.parallel.slice(1)}` : ''}${k.serial ? ` ${k.serial}` : ''}${k.rookie ? ' RC' : ''}`,
+    player: k.player, sport: k.sport, year: k.year, set: k.set, grade: k.grade, priceCents: k.price, status: 'active',
+    art: `linear-gradient(160deg,${k.color},#16173A)`, photos: pics(k.slug, k.grade !== 'Raw'),
+    description: `${k.player}, ${k.team}. Card #${k.no}${k.serial ? `, numbered ${k.serial}` : ''}. ${k.grade === 'Raw' ? 'Raw, pulled from a sealed pack and sleeved right away.' : `Graded ${k.grade}.`}`,
+    createdAt: new Date(Date.now() - i * 3_600_000), soldAt: null,
+  }));
+  await c.listings.insertMany(listings);
 
   const day = 86_400_000;
   const at = (days: number, hourPT: number) => {
@@ -52,14 +78,15 @@ async function main() {
     return d;
   };
   const base = { sellerId: seller._id, videoUrl: null, remindedCount: 0, endedAt: null, createdAt: new Date() };
+  const cover = (slug: string) => `/img/shows/${slug}.webp`;
   const shows: Show[] = [
-    { ...base, _id: new ObjectId(), slug: 'prizm-hobby-break-3', title: '2025 Prizm Hobby, team break #3', format: 'team', startsAt: new Date(), status: 'scheduled', boxNote: '12 packs per box · 1 auto · sealed on camera', art: 'linear-gradient(160deg,#3C8DF0,#1A3F90)', spots },
-    { ...base, _id: new ObjectId(), slug: 'select-football-6-boxes', title: 'Select Football Hobby, 6 boxes', format: 'team', startsAt: at(2, 19), status: 'scheduled', boxNote: '12 packs per box · 1 auto · 1 memorabilia', art: 'linear-gradient(160deg,#18A999,#0B5F57)', spots, remindedCount: 0 },
-    { ...base, _id: new ObjectId(), slug: 'chrome-basketball-case', title: 'Chrome Basketball case, pick your team', format: 'team', startsAt: at(3, 18), status: 'scheduled', boxNote: '12 boxes · sealed on camera', art: 'linear-gradient(160deg,#C04BD8,#6B1F86)', spots },
-    { ...base, _id: new ObjectId(), slug: 'sunday-giveaway-stream', title: 'Sunday giveaway stream', format: 'singles', startsAt: at(6, 11), status: 'scheduled', boxNote: 'Free giveaways all show', art: 'linear-gradient(160deg,#E8B33A,#8A5A0B)', spots: [] },
+    { ...base, _id: new ObjectId(), slug: 'prizm-hobby-break-3', cover: cover('prizm-hobby-break-3'), title: '2025 Prizm Hobby, team break #3', format: 'team', startsAt: new Date(), status: 'scheduled', boxNote: '12 packs per box · 1 auto · sealed on camera', art: 'linear-gradient(160deg,#3C8DF0,#1A3F90)', spots },
+    { ...base, _id: new ObjectId(), slug: 'select-football-6-boxes', cover: cover('select-football-6-boxes'), title: 'Select Football Hobby, 6 boxes', format: 'team', startsAt: at(2, 19), status: 'scheduled', boxNote: '12 packs per box · 1 auto · 1 memorabilia', art: 'linear-gradient(160deg,#18A999,#0B5F57)', spots, remindedCount: 0 },
+    { ...base, _id: new ObjectId(), slug: 'chrome-basketball-case', cover: cover('chrome-basketball-case'), title: 'Chrome Basketball case, pick your team', format: 'team', startsAt: at(3, 18), status: 'scheduled', boxNote: '12 boxes · sealed on camera', art: 'linear-gradient(160deg,#C04BD8,#6B1F86)', spots },
+    { ...base, _id: new ObjectId(), slug: 'sunday-giveaway-stream', cover: cover('sunday-giveaway-stream'), title: 'Sunday giveaway stream', format: 'singles', startsAt: at(6, 11), status: 'scheduled', boxNote: 'Free giveaways all show', art: 'linear-gradient(160deg,#E8B33A,#8A5A0B)', spots: [] },
   ];
   await c.shows.insertMany(shows);
-  console.log(`Seeded seller "${seller.name}", host ${HOST_EMAIL}, ${shows.length} shows.`);
+  console.log(`Seeded 2 sellers, host ${HOST_EMAIL}, ${shows.length} shows, ${listings.length} cards.`);
   process.exit(0);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -1,7 +1,7 @@
 import 'server-only';
 import { cols, type Show } from './db';
 
-export type ShowCard = { id: string; slug: string; title: string; status: Show['status']; startsAt: Date; art: string; remindedCount: number; sellerName: string; spotsLeft: number | null };
+export type ShowCard = { id: string; slug: string; title: string; status: Show['status']; startsAt: Date; art: string; cover: string | null; remindedCount: number; sellerName: string; spotsLeft: number | null };
 
 /** Live shows first, then the next scheduled ones. */
 export async function upcomingShows(limit = 8): Promise<ShowCard[]> {
@@ -16,7 +16,7 @@ export async function upcomingShows(limit = 8): Promise<ShowCard[]> {
   return shows
     .sort((a, b) => (a.status === 'live' ? -1 : 0) - (b.status === 'live' ? -1 : 0) || a.startsAt.getTime() - b.startsAt.getTime())
     .map((s) => ({
-      id: String(s._id), slug: s.slug, title: s.title, status: s.status, startsAt: s.startsAt, art: s.art, remindedCount: s.remindedCount,
+      id: String(s._id), slug: s.slug, title: s.title, status: s.status, startsAt: s.startsAt, art: s.art, cover: s.cover ?? null, remindedCount: s.remindedCount,
       sellerName: sellers.get(String(s.sellerId)) ?? '', spotsLeft: s.spots.length ? s.spots.length - (takenBy.get(String(s._id)) ?? 0) : null,
     }));
 }
