@@ -10,7 +10,7 @@ export async function SiteHeader() {
   const icon = 'relative grid h-11 w-11 place-items-center rounded-[14px] bg-white/70';
   const badge = 'num absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold text-white';
   return (
-    <header className="glass mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-2 rounded-[20px] px-4 py-2.5">
+    <header className="glass mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-2 gap-y-2 rounded-[20px] sm:gap-x-5 px-4 py-2.5">
       <Logo />
       <span className="flex-1 sm:hidden" />
       <nav aria-label="Main" className="rail order-last -mx-1 flex w-full gap-0.5 overflow-x-auto whitespace-nowrap text-[15px] font-semibold text-slate sm:order-none sm:mx-0 sm:w-auto sm:flex-1">

@@ -46,9 +46,9 @@ export default async function Home() {
           </div>
           <div className="relative h-[520px] min-w-0 flex-[1.2_1_460px]">
             <div aria-hidden className="absolute left-1/2 top-[40%]">
-              {fan[1] && <CardImage src={fan[1].photos[0]} alt="" className="float absolute -left-[230px] -top-[120px] h-[250px] w-[180px] -rotate-[13deg]" priority />}
-              {fan[2] && <CardImage src={fan[2].photos[0]} alt="" className="float absolute left-[50px] -top-[120px] h-[250px] w-[180px] rotate-[13deg] [animation-delay:-2s]" priority />}
-              {fan[0] && <CardImage src={fan[0].photos[0]} alt="" className="float absolute -left-[110px] -top-[160px] h-[300px] w-[214px] [animation-delay:-1s]" priority />}
+              {fan[1] && <CardImage src={fan[1].photos[0]} alt="" className="float absolute max-w-none -left-[230px] -top-[120px] h-[250px] w-[180px] -rotate-[13deg]" priority />}
+              {fan[2] && <CardImage src={fan[2].photos[0]} alt="" className="float absolute max-w-none left-[50px] -top-[120px] h-[250px] w-[180px] rotate-[13deg] [animation-delay:-2s]" priority />}
+              {fan[0] && <CardImage src={fan[0].photos[0]} alt="" className="float absolute max-w-none -left-[110px] -top-[160px] h-[300px] w-[214px] [animation-delay:-1s]" priority />}
             </div>
             {live && <HeroLive showId={live.id} slug={live.slug} />}
           </div>
@@ -58,9 +58,9 @@ export default async function Home() {
         <section id="next" className="flex flex-col gap-4">
           <div className="flex items-end justify-between"><h2 className="text-4xl font-bold tracking-tight">Live &amp; up next</h2></div>
           {shows.length === 0 ? <p className="text-slate">No shows scheduled yet. Check back soon.</p> : (
-            <div className="rail -mx-2 flex gap-4 overflow-x-auto px-2 pb-5 pt-2">
+            <div className="rail -mx-2 flex gap-4 overflow-x-auto px-2 pb-5 pt-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
               {shows.map((s, i) => (
-                <article key={s.id} className="lift flex w-[280px] shrink-0 flex-col gap-2.5">
+                <article key={s.id} className="lift flex w-[280px] shrink-0 flex-col gap-2.5 lg:w-auto">
                   <Link href={s.status === 'live' ? `/live/${s.slug}` : `/show/${s.slug}`} className="relative block h-[340px] overflow-hidden rounded-[26px] shadow-[0_24px_50px_-30px_rgba(76,60,170,.5)]"
                     style={{ background: ['linear-gradient(160deg,#EDE7FF,#D9CCFF)', 'linear-gradient(160deg,#FFF1E8,#FFD9C4)', 'linear-gradient(160deg,#E9FBF5,#C8F1E6)', 'linear-gradient(160deg,#FFEFF6,#FFD3E6)'][i % 4] }}>
                     {s.cover
