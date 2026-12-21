@@ -11,6 +11,8 @@ import { currentUser } from '@/lib/auth';
 import { upcomingShows } from '@/lib/queries';
 import { showWhen } from '@/lib/time';
 import { usd } from '@/lib/money';
+import { StartsIn } from '@/components/home/StartsIn';
+import { SinglesPicker } from '@/components/home/SinglesPicker';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +29,7 @@ const FAQS = [
   ['Are giveaways really random?', 'Each draw is locked with a code before entries close. After the draw anyone can check the result on its fair-draw page.'],
   ['Who can bid?', 'Anyone 18 or older in the US with a verified email and a saved card.'],
 ];
-const SHOW_BG = ['linear-gradient(160deg,#24356F,#0B1230)', 'linear-gradient(160deg,#3A2A6E,#120F33)', 'linear-gradient(160deg,#16485A,#0A1A2E)', 'linear-gradient(160deg,#4A2A3E,#160E22)'];
+const AV = ['#E8C766', '#34D8C8', '#B9A6FF', '#FFB8C8'];
 const ICON = 'h-[18px] w-[18px] shrink-0 text-teal';
 
 export default async function Home() {
@@ -44,6 +46,23 @@ export default async function Home() {
   const next = live ?? shows[0];
   const reminders = new Set((user?.reminders ?? []).map(String));
   const ticker = sold.map((s) => ({ name: s.name, cents: s.finalCents ?? 0, who: s.leaderName ?? 'a bidder' }));
+  // The spot board shows the live team break, or else the next one.
+  const boardCard = shows.find((s) => s.status === 'live' && s.format === 'team') ?? shows.find((s) => s.format === 'team');
+  const boardShow = boardCard ? await c.shows.findOne({ slug: boardCard.slug }) : null;
+  const boardItems = boardShow ? await c.items.find({ showId: boardShow._id, spotKey: { $ne: null } }).toArray() : [];
+  const bySpot = new Map(boardItems.map((i) => [i.spotKey, i]));
+  const board = (boardShow?.spots ?? []).map((sp) => {
+    const it = bySpot.get(sp.key);
+    return { key: sp.key, name: sp.name, state: it?.status === 'sold' ? 'sold' : it?.status === 'live' ? 'now' : 'open', cents: it?.finalCents ?? it?.currentCents ?? null };
+  });
+  const soldSpots = board.filter((b) => b.state === 'sold').length;
+  const thisWeek = shows.filter((s) => s.startsAt.getTime() < Date.now() + 7 * 864e5).length;
+  const stats = [
+    { v: String(live ? shows.filter((s) => s.status === 'live').length : thisWeek), l: live ? 'shows live right now' : 'shows in the next 7 days' },
+    { v: String(boardShow?.spots.length ?? 30), l: 'named spots in a team break' },
+    { v: '1', l: 'box for all your wins per show' },
+    { v: '0', l: 'paid spins or mystery spots, ever' },
+  ];
 
   return (
     <div className="relative min-h-screen overflow-x-clip">
@@ -103,48 +122,92 @@ export default async function Home() {
       )}
 
       <div className="relative mx-auto flex max-w-[1280px] flex-col gap-20 px-4 pt-16 sm:px-8">
+        {/* stats */}
+        <section className="rv -mb-6">
+          <div className="glass edge grid grid-cols-2 overflow-hidden rounded-[22px] lg:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.l} className="border-ink/[.06] p-6 [&:not(:first-child)]:border-l">
+                <div className="display goldtext num text-[clamp(40px,4vw,52px)]">{s.v}</div>
+                <div className="mt-1.5 text-sm text-slate">{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* shows */}
         <section id="next" className="rv scroll-mt-28">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><div className="eyebrow">{live ? 'On air now' : 'This week'}</div><h2 className="mt-1.5 text-[clamp(32px,3.4vw,42px)]">Live &amp; up next</h2></div>
+            <div><div className="eyebrow">{live ? 'On air now' : 'This week'}</div><h2 className="mt-1.5 text-[clamp(32px,3.4vw,42px)]">{live ? 'Live & up next' : 'Up next'}</h2></div>
           </div>
           {shows.length === 0 ? <p className="mt-4 text-slate">No shows scheduled yet. Check back soon.</p> : (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {shows.map((s, i) => (
+              {shows.slice(0, 4).map((s, i) => (
                 <article key={s.id} className="glass edge lift-card flex flex-col gap-3 rounded-[18px] p-4">
-                  <Link href={s.status === 'live' ? `/live/${s.slug}` : `/show/${s.slug}`} className="relative block h-[150px] overflow-hidden rounded-xl" style={{ background: SHOW_BG[i % 4] }}>
-                    {s.cover
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={s.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                      : <span className="absolute inset-x-0 bottom-2.5 flex items-end justify-center gap-2">
-                          {[photos[(i * 2) % Math.max(1, photos.length)], photos[(i * 2 + 1) % Math.max(1, photos.length)]].map((p, k) => (
-                            <CardImage key={k} src={p} alt="" art={s.art} className="h-[104px] w-[74px]" rotate={k ? 7 : -7} />
-                          ))}
-                        </span>}
-                    <span className={`display absolute left-2.5 top-2.5 rounded-lg px-2 py-0.5 text-[13px] tracking-[.06em] ${s.status === 'live' ? 'pulse-dot bg-live text-white' : 'border border-gold/40 bg-[#060A18]/80 text-[#F3D98B]'}`}>{showWhen(s.startsAt, s.status)}</span>
+                  <Link href={s.status === 'live' ? `/live/${s.slug}` : `/show/${s.slug}`} className="tilt relative flex h-[120px] items-end justify-center gap-2 overflow-hidden rounded-xl pb-2.5" style={{ background: 'var(--nb-stage)' }}>
+                    {[photos[(i * 2) % Math.max(1, photos.length)], photos[(i * 2 + 1) % Math.max(1, photos.length)]].map((p, k) => (
+                      <CardImage key={k} src={p} alt="" art={s.art} className="h-[80px] w-[57px] rounded-[5px]" rotate={k ? 7 : -7} />
+                    ))}
+                    <span className={`display absolute left-2 top-2 rounded-[7px] px-2 py-0.5 text-[13px] tracking-[.06em] ${s.status === 'live' ? 'pulse-dot bg-live text-white' : 'border border-gold/40 bg-card/80 text-violet'}`}>
+                      {s.status === 'live' ? 'Live now' : <StartsIn at={s.startsAt.toISOString()} />}
+                    </span>
                   </Link>
-                  <div className="min-h-[2.6em] font-semibold leading-snug">{s.title}</div>
-                  <div className="flex items-center justify-between gap-2 text-[13px] text-slate">
-                    <span className="truncate">{s.sellerName}</span>
-                    {s.spotsLeft != null && <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-xs">{s.spotsLeft} spots left</span>}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="display text-[15px] tracking-[.06em] text-teal">{showWhen(s.startsAt, s.status)}</span>
+                    <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-xs text-slate">{s.format === 'team' ? (s.spotsLeft != null ? `Team break · ${s.spotsLeft} left` : 'Team break') : 'Singles auction'}</span>
                   </div>
-                  {s.status === 'live'
-                    ? <Link href={`/live/${s.slug}`} className="btn gold h-11 rounded-[12px] text-sm font-bold">Join now</Link>
-                    : <RemindButton showId={s.id} on={reminders.has(s.id)} returnTo="/" />}
+                  <Link href={s.status === 'live' ? `/live/${s.slug}` : `/show/${s.slug}`} className="min-h-[2.6em] font-semibold leading-snug hover:underline">{s.title}</Link>
+                  <div className="mt-auto flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 text-[13px] text-slate">
+                      <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full text-[11px] font-bold text-[#0A1030]" style={{ background: AV[i % 4] }}>{s.sellerName.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+                      <span className="truncate">{s.sellerName}</span>
+                    </span>
+                    <span className="w-[138px] shrink-0">
+                      {s.status === 'live'
+                        ? <Link href={`/live/${s.slug}`} className="btn gold h-10 w-full rounded-[12px] text-sm font-bold">Join now</Link>
+                        : <RemindButton showId={s.id} on={reminders.has(s.id)} returnTo="/" />}
+                    </span>
+                  </div>
                 </article>
               ))}
             </div>
           )}
         </section>
 
+        {/* spot board */}
+        {boardCard && board.length > 0 && (
+          <section className="rv glass edge flex flex-wrap items-center gap-8 rounded-[24px] p-6 sm:p-8">
+            <div className="min-w-0 flex-[1_1_300px]">
+              <div className="eyebrow">{boardCard.status === 'live' ? 'Live now' : showWhen(boardCard.startsAt, boardCard.status)} · {boardCard.title}</div>
+              <h2 className="mt-1.5 text-[clamp(32px,3.4vw,42px)]">The spot board</h2>
+              <p className="mt-3 max-w-[380px] text-slate">Every team is named before the break. Gold spots are sold, the glowing one is on the block right now.</p>
+              <div className="mt-4 flex flex-wrap gap-4 text-[13px] text-slate">
+                <span className="flex items-center gap-2"><span className="gold h-3.5 w-3.5 rounded" />Sold</span>
+                <span className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded border-2 border-teal" />On the block</span>
+                <span className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded bg-ink/10" />Open</span>
+              </div>
+              <div className="mt-5 flex items-baseline gap-2.5"><span className="display goldtext num text-[44px]">{soldSpots}</span><span className="text-slate">of {board.length} spots sold</span></div>
+              <Link href={boardCard.status === 'live' ? `/live/${boardCard.slug}` : `/show/${boardCard.slug}`} className="btn gold mt-5 h-12 rounded-[14px] px-5 font-bold">{boardCard.status === 'live' ? 'Bid on a spot' : 'See all spots'}</Link>
+            </div>
+            <ul className="grid min-w-0 flex-[1.4_1_520px] grid-cols-4 gap-2 sm:grid-cols-6" aria-label="Team spots">
+              {board.map((b) => (
+                <li key={b.key} title={b.name}
+                  className={`flex h-[58px] flex-col items-center justify-center rounded-[10px] text-center ${b.state === 'sold' ? 'gold' : b.state === 'now' ? 'pulse-dot border-2 border-teal bg-teal/10 text-teal' : 'bg-ink/[.06] text-slate'}`}>
+                  <span className="display text-base tracking-[.04em]">{b.key}</span>
+                  <span className="text-[11px] font-semibold">{b.state === 'sold' ? (b.cents != null ? usd(b.cents) : 'sold') : b.state === 'now' ? 'on the block' : 'open'}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* singles */}
         {hot.length > 0 && (
           <section className="rv">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div><div className="eyebrow">The store</div><h2 className="mt-1.5 text-[clamp(32px,3.4vw,42px)]">Fresh singles</h2></div>
-              <Link href="/shop" className="font-semibold text-violet hover:underline">Shop all →</Link>
+              <SinglesPicker items={hot.map((l) => ({ id: String(l._id), slug: l.slug, title: l.title, grade: l.grade, priceCents: l.priceCents, art: l.art, status: l.status, photos: l.photos, sport: l.sport }))} />
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{hot.slice(0, 6).map((l) => <ListingTile key={String(l._id)} l={l} />)}</div>
+            <Link href="/shop" className="mt-5 inline-block font-semibold text-violet hover:underline">Shop all singles →</Link>
           </section>
         )}
 
