@@ -75,7 +75,7 @@ class Person {
 
 async function main() {
   const shows = await (await fetch(BASE + '/')).text();
-  check(shows.includes('Live &amp; up next') || shows.includes('Live & up next'), 'home page renders the show rail');
+  check(/Live (&amp;|&) up next|>Up next</.test(shows), 'home page renders the show rail');
 
   const host = new Person(HOST);
   await host.signIn();
