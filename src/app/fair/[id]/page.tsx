@@ -37,8 +37,8 @@ export default async function Fair({ params }: { params: Promise<{ id: string }>
           {row('Promise (published before entries closed)', g.commitment)}
           {row('Entries', String(g.entrants.length))}
           {row('Secret number', drawn ? g.seed : 'Revealed after the draw')}
-          {row('Entries fingerprint', g.entriesHash ?? '—')}
-          {row('Winning entry', drawn ? `#${g.winnerIndex! + 1}` : '—')}
+          {row('Entries fingerprint', g.entriesHash ?? 'Shown when entries close')}
+          {row('Winning entry', drawn ? `#${g.winnerIndex! + 1}` : 'Not drawn yet')}
         </dl>
         <section id="how" className="glass rounded-[22px] p-5 text-[15px]">
           <h2 className="mb-2 text-lg font-bold">How to check it yourself</h2>

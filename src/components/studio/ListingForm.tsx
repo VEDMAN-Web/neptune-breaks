@@ -48,7 +48,7 @@ export function ListingForm({ init }: { init: Init }) {
           <label className={label}><span>Parallel, number, RC <Tip text="Anything that makes this copy special, e.g. Silver, /99, RC, Auto." /></span><input className="field font-normal" value={f.extra} onChange={set('extra')} maxLength={60} /></label>
           <label className={label}>Grade<select className="field font-normal" value={f.grade} onChange={set('grade')}>{GRADES.map((g) => <option key={g}>{g}</option>)}</select></label>
         </div>
-        <p className="text-sm text-slate">Title buyers will see: <b className="text-ink">{preview || '—'}</b></p>
+        <p className="text-sm text-slate">Title buyers will see: <b className="text-ink">{preview || 'fill in the fields above'}</b></p>
         <label className={label}>Notes for buyers (optional)<textarea className="field h-24 py-3 font-normal" value={f.description} onChange={set('description')} maxLength={1000} placeholder="Centering, corners, where it came from…" /></label>
       </section>
       <section className="glass flex flex-col gap-3 rounded-[22px] p-5">

@@ -3,7 +3,7 @@ import type { Card, User } from '@/lib/db';
 
 /**
  * Card handling. With STRIPE_SECRET_KEY set, cards are saved on Stripe's own page
- * (Checkout in setup mode) and charged off-session when a show ends — card numbers never
+ * (Checkout in setup mode) and charged off-session when a show ends. Card numbers never
  * touch our server. Without a key, a fake test card is used so the flow can be tried locally.
  */
 export const stripeEnabled = () => !!process.env.STRIPE_SECRET_KEY;

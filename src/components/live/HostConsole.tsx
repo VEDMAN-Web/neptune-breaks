@@ -74,7 +74,7 @@ export function HostConsole({ showId }: { showId: string }) {
             <h2 className="mb-3 text-lg font-bold">Now selling</h2>
             {live ? (
               <div className="flex flex-wrap items-center gap-4">
-                <div className="min-w-0 flex-1"><div className="font-semibold">{live.name}</div><div className="text-sm text-slate">{live.bidCount} bids · high bid {live.leaderName ?? '—'}</div></div>
+                <div className="min-w-0 flex-1"><div className="font-semibold">{live.name}</div><div className="text-sm text-slate">{live.bidCount} bids · high bid {live.leaderName ?? 'none yet'}</div></div>
                 <div className="num text-4xl font-bold">{usd(live.currentCents ?? live.minNextCents ?? 0)}</div>
                 <div className={`num text-2xl font-bold ${secs <= 5 ? 'text-warn' : 'text-teal'}`}>{clock(secs)}</div>
               </div>

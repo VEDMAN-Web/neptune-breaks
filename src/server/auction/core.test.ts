@@ -52,7 +52,7 @@ describe('plain bids', () => {
     const { outcomes } = run(item(), [1, 'bid', 100], [1, 'bid', 200]);
     expect(outcomes[1]).toMatchObject({ ok: false, code: 'already_winning' });
   });
-  it('bids are decided strictly in arrival order — the second identical bid loses', () => {
+  it('bids are decided strictly in arrival order, so the second identical bid loses', () => {
     const { state, outcomes } = run(item(), [1, 'bid', 500], [2, 'bid', 500]);
     expect(outcomes[1].ok).toBe(false);
     expect(state.leaderId).toBe('1');

@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     antiSnipe: z.boolean(),
     payoutHoldDays: z.number().int().min(0).max(30),
   }));
-  if (!b) return fail('Check the numbers: fee 0–30%, shipping $0–$100, new-account limit at least $10, hold 0–30 days');
+  if (!b) return fail('Check the numbers: fee 0 to 30%, shipping $0 to $100, new-account limit at least $10, hold 0 to 30 days');
   await (await cols()).settings.updateOne({ _id: 'rules' }, { $set: { ...b, updatedAt: new Date(), updatedBy: me.username ?? me.email } }, { upsert: true });
   return ok();
 }

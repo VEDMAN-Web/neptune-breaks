@@ -1,5 +1,5 @@
 /**
- * Auction rules — pure functions, no I/O. The live engine (src/server/engine.ts) feeds bids in
+ * Auction rules: pure functions, no I/O. The live engine (src/server/engine.ts) feeds bids in
  * one at a time, in the order the server received them, and persists every result.
  *
  * Rules (PRD §5.1):
@@ -82,7 +82,7 @@ const dollars = (c: number) => `$${(c / 100).toLocaleString('en-US', { minimumFr
 
 export function applyBid(prev: ItemState, bid: BidInput): BidOutcome {
   if (prev.status !== 'live' || bid.now >= prev.endsAt) {
-    return { ok: false, code: 'closed', message: 'Too late — this auction has closed.' };
+    return { ok: false, code: 'closed', message: 'Too late. This auction has closed.' };
   }
   if (!Number.isInteger(bid.amountCents) || bid.amountCents <= 0) {
     return { ok: false, code: 'invalid_amount', message: 'Enter a valid amount.' };
@@ -99,7 +99,7 @@ export function applyBid(prev: ItemState, bid: BidInput): BidOutcome {
     return { ok: true, state, leaderChanged: true, previousLeaderId: prev.leaderId, autoOutbid: false, extended: false, soldNow: true };
   }
   if (prev.auctionType === 'buy_now') {
-    return { ok: false, code: 'buy_now_unavailable', message: 'This item is fixed price — tap Buy it now.' };
+    return { ok: false, code: 'buy_now_unavailable', message: 'This item is fixed price. Tap Buy it now.' };
   }
 
   const min = minNextBid(prev);
@@ -168,7 +168,7 @@ export function closeAuction(s: ItemState): { state: ItemState; winnerId: string
 export interface LoggedBid { userId: string; kind: BidKind; amountCents: number; accepted: boolean; seq: number }
 
 /**
- * D6 — when a winner's payment fails, offer the item to the next-highest bidder.
+ * D6: when a winner's payment fails, offer the item to the next-highest bidder.
  * Their price is the highest amount they actually committed to (a plain bid's amount,
  * or a max bid's ceiling capped at the original winning price).
  */
@@ -190,7 +190,7 @@ export function nextBidder(log: LoggedBid[], exclude: string[], finalCents: numb
 }
 
 /**
- * D7 — fraud control: new accounts have a spending ceiling until their first orders are
+ * D7: fraud control: new accounts have a spending ceiling until their first orders are
  * delivered. Exposure = everything they've won or are leading but haven't received yet.
  */
 export function withinSpendLimit(limitCents: number | null, exposureCents: number, bidCents: number): boolean {

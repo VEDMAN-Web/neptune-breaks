@@ -26,7 +26,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
             const self = u._id.equals(me._id);
             return (
               <tr key={String(u._id)} className="border-t border-ink/5 align-top">
-                <td className="p-3"><b>{u.username ?? '—'}</b><br /><span className="text-slate">{u.email}</span></td>
+                <td className="p-3"><b>{u.username ?? 'No username yet'}</b><br /><span className="text-slate">{u.email}</span></td>
                 <td className="p-3 capitalize">{u.role}</td>
                 <td className="num p-3 text-right">{s ? `${s.n} · ${usd(s.t, { cents: true })}` : '0'}</td>
                 <td className="num p-3">{u.spendLimitCents == null ? 'None' : usd(u.spendLimitCents)}</td>

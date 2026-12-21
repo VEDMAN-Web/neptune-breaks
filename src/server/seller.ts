@@ -106,7 +106,7 @@ export async function handleCase(by: 'seller' | 'admin', sellerId: ObjectId | nu
     if (!r.ok) return { ok: false, message: r.reason };
     await c.cases.updateOne({ _id: k._id }, { $set: { status: 'refunded' }, $push: { messages: { from: by, text: msg || `Refunded $${(amount / 100).toFixed(2)}.`, at: new Date() } } });
     await c.payouts.updateOne({ orderId: order._id }, { $inc: { refundCents: amount } });
-    void notify([k.buyerId], { kind: 'case', title: `Refund of $${(amount / 100).toFixed(2)} on ${order.number}`, body: 'It shows on your card in 5–10 business days.', href: `/orders/${order.number}` }, { email: true });
+    void notify([k.buyerId], { kind: 'case', title: `Refund of $${(amount / 100).toFixed(2)} on ${order.number}`, body: 'It shows on your card in 5 to 10 business days.', href: `/orders/${order.number}` }, { email: true });
     return { ok: true };
   }
   await c.cases.updateOne({ _id: k._id }, { $set: { status: 'closed' }, ...(msg ? { $push: { messages: { from: by, text: msg, at: new Date() } } } : {}) });
