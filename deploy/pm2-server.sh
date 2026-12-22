@@ -23,10 +23,11 @@ UNIT
 systemctl daemon-reload && systemctl enable --now neptune-mongo
 printf 'MONGODB_URI=mongodb://127.0.0.1:27021\nMONGODB_DB=neptune\nPORT=%s\nPUBLIC_URL=https://%s\nSHOW_TEST_CODES=1\n' $PORT $DOMAIN > .env
 npm ci --no-audit --no-fund
-npm run build
+# Build beside the running copy, then swap, so visitors never hit a half-built site.
+rm -rf .next-build && NEXT_DIST=.next-build npm run build
+rm -rf .next-old; [ -d .next ] && mv .next .next-old; mv .next-build .next
 [ -f /var/lib/neptune/seeded ] || { npm run seed && touch /var/lib/neptune/seeded; }
-pm2 delete neptune-breaks 2>/dev/null || true
-pm2 start npm --name neptune-breaks -- start && pm2 save
+if pm2 describe neptune-breaks >/dev/null 2>&1; then pm2 restart neptune-breaks --update-env; else pm2 start npm --name neptune-breaks -- start; fi; pm2 save
 ufw delete allow $PORT/tcp 2>/dev/null || true
 if [ ! -f /etc/nginx/sites-available/neptune-breaks ]; then
 cat > /etc/nginx/sites-available/neptune-breaks <<NG

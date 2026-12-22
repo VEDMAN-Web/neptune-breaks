@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Deploys build into a side folder, then swap it in, so the site stays up while building.
+  distDir: process.env.NEXT_DIST || '.next',
   poweredByHeader: false,
   compress: true,
   images: {
