@@ -19,14 +19,14 @@ export function Backdrop() {
 }
 
 /** Page frame for every redesigned page: background, header, content, footer. */
-export function Shell({ children, active, page }: { children: React.ReactNode; active?: string; page?: string }) {
+export function Shell({ children, active, page, footer = true }: { children: React.ReactNode; active?: string; page?: string; footer?: boolean }) {
   return (
     <div className="nb" style={{ minHeight: '100vh', position: 'relative', overflow: 'clip' }}>
       <Backdrop />
       <div style={{ position: 'relative' }}>
         <Header active={active} />
         <main id="main" className={page ? `pg-${page}` : undefined}>{children}</main>
-        <Footer />
+        {footer && <Footer />}
       </div>
       <Motion />
     </div>

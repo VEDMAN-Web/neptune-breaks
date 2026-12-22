@@ -94,3 +94,19 @@
   .nb .joinForm { padding: 28px 22px !important; }
 }
 @media (max-width: 560px) { .nb .joinBub, .nb .joinFan { display: none; } .nb .joinFeed { width: 100% !important; } .nb .joinArt { min-height: 0; } }
+
+/* Live room */
+.nb .chatReport { opacity: 0; transition: opacity .2s; }
+.nb .chatLine:hover .chatReport, .nb .chatReport:focus { opacity: 1; }
+@media (max-width: 1100px) {
+  .nb .liveGrid { grid-template-columns: minmax(0,1fr) 300px !important; }
+  .nb .liveSpots { grid-column: 1 / -1; position: static !important; order: 3; }
+}
+@media (max-width: 800px) {
+  .nb .liveGrid { grid-template-columns: minmax(0,1fr) !important; padding: 10px 12px 20px !important; }
+  .nb .liveChat { position: static !important; height: 420px !important; }
+  .nb .bidPanel { grid-template-columns: 1fr auto !important; }
+  .nb .bidPanel > div:nth-child(3) { display: none; }
+  .nb .bidBtns { grid-template-columns: 1fr 1fr !important; }
+  .nb .bidBtns > :first-child { grid-column: 1 / -1; }
+}
