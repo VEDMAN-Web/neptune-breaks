@@ -32,6 +32,9 @@ export const CONTENT_DEFAULTS = {
       { title: 'Sellers', links: [{ label: 'Sell on Neptune', href: '/sell' }, { label: 'Seller agreement', href: '/rules#sellers' }, { label: 'Terms', href: '/rules#terms' }, { label: 'Privacy', href: '/rules#privacy' }] },
     ] as { title: string; links: Link[] }[],
     social: [] as Link[],
+    returnsShort: '14 days if not as shown',
+    cardTrust: ['Stripe checkout', 'Tracked shipping', 'Card slab sealed'],
+    shopTitle: 'Shop graded singles',
     contactEmail: 'help@neptunebreaks.com',
   },
   home: {

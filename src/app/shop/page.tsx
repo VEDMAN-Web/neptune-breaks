@@ -5,6 +5,7 @@ import { cols, type Listing } from '@/lib/db';
 import { currentUser } from '@/lib/auth';
 import { usd } from '@/lib/money';
 import { pageMeta, JsonLd, breadcrumbLd } from '@/lib/seo';
+import { getContent } from '@/lib/content';
 import { boxSellers } from '@/server/shop';
 import { Shell } from '@/components/v3/Shell';
 import { Icon } from '@/components/v3/Icon';
@@ -33,7 +34,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function Shop({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const c = await cols();
-  const user = await currentUser();
+  const [user, site] = await Promise.all([currentUser(), getContent('site')]);
   const q = (sp.q ?? '').trim().slice(0, 60);
   const sport = SPORTS.includes(sp.sport as (typeof SPORTS)[number]) ? sp.sport! : 'All';
   const grade = GRADES.includes(sp.grade as (typeof GRADES)[number]) ? sp.grade! : 'Any';
@@ -92,7 +93,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<SP>
         <div className="shopHead" style={{ marginTop: 22, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <nav aria-label="Breadcrumb" style={{ fontSize: 12, color: 'var(--muted)' }}><Link href="/">Home</Link> / Shop</nav>
-            <h1 style={{ margin: 0, fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 34, textTransform: 'uppercase', letterSpacing: '.02em', lineHeight: 1, marginTop: 6 }}>Shop graded singles</h1>
+            <h1 style={{ margin: 0, fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 34, textTransform: 'uppercase', letterSpacing: '.02em', lineHeight: 1, marginTop: 6 }}>{site.shopTitle}</h1>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             {active.map((a) => (

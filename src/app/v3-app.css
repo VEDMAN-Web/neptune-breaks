@@ -70,3 +70,8 @@
   .nb .tileGrid { grid-template-columns: repeat(3,1fr) !important; }
 }
 @media (max-width: 560px) { .nb .tileGrid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; } }
+
+/* Card page: the price-trend line draws itself once. */
+.nb .drawLine { stroke-dashoffset: 460; animation: drawLine 2s cubic-bezier(.65,0,.35,1) .3s forwards; }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+@media (max-width: 560px) { .nb .cardThumbs { left: 8px !important; } }
