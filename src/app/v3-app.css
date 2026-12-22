@@ -137,3 +137,6 @@
   .nb .guideTable{font-size:13px !important}
   .nb .guideTable th,.nb .guideTable td{padding:11px 10px !important}
 }
+/* Tab rows scroll sideways on phones without showing a scrollbar. */
+.nb [role=tablist]{overflow-y:hidden !important;scrollbar-width:none}
+.nb [role=tablist]::-webkit-scrollbar{display:none}
