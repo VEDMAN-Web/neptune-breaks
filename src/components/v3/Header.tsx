@@ -5,7 +5,7 @@ import { getContent } from '@/lib/content';
 import { Logo } from './Logo';
 import { Icon } from './Icon';
 
-const iconBtn: React.CSSProperties = { position: 'relative', overflow: 'visible', width: 36, height: 36, borderRadius: 10, display: 'grid', placeItems: 'center', color: 'var(--ink)', background: 'var(--soft)', border: '1px solid var(--line)' };
+const iconBtn: React.CSSProperties = { position: 'relative', overflow: 'visible', width: 36, height: 36, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center', color: 'var(--ink)', background: 'var(--soft)', border: '1px solid var(--line)' };
 const badge: React.CSSProperties = { position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 9, fontSize: 10, fontWeight: 700, display: 'grid', placeItems: 'center' };
 
 /** Site header from the approved design. `active` is the nav label to underline. */

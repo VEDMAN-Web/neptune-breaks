@@ -27,7 +27,7 @@ export default async function Account() {
         <h1 className="text-4xl font-bold">Hi, {u.username}</h1>
         <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[22px] p-5">
           <span><b>Signed in as</b><br /><span className="text-slate">{u.email}</span></span>
-          <SignOut />
+          <span className="flex gap-2">{u.role === 'admin' && <Link href="/admin" className="btn">Admin</Link>}<SignOut /></span>
         </div>
         <CardSection card={u.card ? `${u.card.brand} ending ${u.card.last4}${u.card.fake ? ' (test card)' : ''}` : null} />
         {u.spendLimitCents !== null && <p className="text-sm text-slate">New accounts can have up to ${u.spendLimitCents / 100} in wins and live bids until a first order arrives.</p>}

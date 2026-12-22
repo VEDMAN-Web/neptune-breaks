@@ -63,7 +63,17 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
     return r;
   }, [emit, setToast]);
 
-  if (!snap?.show) return <div className="glass" style={{ margin: '40px auto', maxWidth: 420, borderRadius: 16, padding: 24, textAlign: 'center', color: 'var(--muted)' }}>{connected ? 'Loading the show…' : 'Connecting…'}</div>;
+  // While connecting, hold the same shapes as the room so nothing jumps when it opens.
+  if (!snap?.show) return (
+    <div className="liveGrid" style={{ maxWidth: 1240, margin: '0 auto', padding: '14px 20px 24px', display: 'grid', gridTemplateColumns: '232px 1fr 300px', gap: 14 }}>
+      <div className="glass hideSm" style={{ borderRadius: 16, height: 560 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <div role="status" style={{ aspectRatio: '16/9', borderRadius: 18, display: 'grid', placeItems: 'center', color: '#fff', background: 'radial-gradient(ellipse at 50% 30%,#1E2E66 0%,#0B1230 55%,#050817 100%)' }}>{connected ? 'Loading the show…' : 'Connecting…'}</div>
+        <div className="glass" style={{ borderRadius: 18, height: 230 }} />
+      </div>
+      <div className="glass hideSm" style={{ borderRadius: 16, height: 560 }} />
+    </div>
+  );
 
   const { show, item, me } = snap;
   const live = item?.status === 'live' ? item : null;
@@ -78,7 +88,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
   const jump = nextCents + Math.max(500, Math.round(nextCents * 0.1 / 100) * 100);
   const needCard = !!pending && pending.event === 'bid';
   const status = live
-    ? (live.leaderName ? (leading ? 'You have the high bid' : `High bid by @${live.leaderName}`) : 'No bids yet. Open it.') + (leading && snap.myMaxCents ? ` · your max ${dollars(snap.myMaxCents)}` : '')
+    ? (live.leaderName ? (leading ? 'You lead' : `High bid by @${live.leaderName}`) : 'No bids yet. Open it.') + (leading && snap.myMaxCents ? ` · your max is ${dollars(snap.myMaxCents)}` : '')
     : item ? `${item.name} ${item.status === 'sold' ? `sold for ${dollars(item.finalCents)}${item.leaderName ? ` to ${item.leaderId === me?.id ? 'you' : '@' + item.leaderName}` : ''}` : 'did not sell'}` : 'Waiting for the next spot';
 
   const placeBid = (cents: number) => live && act('bid', { itemId: live.id, kind: 'bid', amountCents: cents });
@@ -169,12 +179,12 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
           <div className="glass edge up d2 bidPanel" style={{ borderRadius: 18, padding: '14px 16px', display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 18, alignItems: 'center' }}>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--muted)' }}>{live ? 'On the block' : 'Last up'}{spot ? ` · spot ${spotIdx + 1} of ${show.spots.length}` : ''}</div>
-              <div className="bc" style={{ fontSize: 26, lineHeight: 1.05, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item?.name ?? 'Next spot coming up'}</div>
-              <div style={{ marginTop: 4, fontSize: 12, color: leading ? 'var(--teal)' : 'var(--muted)', fontWeight: leading ? 600 : 400 }}>{status}</div>
+              <div className="bc bidName" style={{ fontSize: 26, lineHeight: 1.05, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item?.name ?? 'Next spot coming up'}</div>
+              <div className="bidStatus" style={{ marginTop: 4, fontSize: 12, color: leading ? 'var(--teal)' : 'var(--muted)', fontWeight: leading ? 600 : 400 }}>{status}</div>
             </div>
             <div style={{ textAlign: 'right', visibility: live || item?.finalCents ? 'visible' : 'hidden' }}>
-              <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{live ? `Current bid${live.leaderName ? ` · @${live.leaderName}` : ''}` : 'Final price'}</div>
-              <div key={live?.currentCents ?? 'x'} className="bc goldtext roll" style={{ fontSize: 42, lineHeight: 1 }}>{dollars(live ? live.currentCents ?? live.minNextCents : item?.finalCents)}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{live ? <>Current bid{live.leaderName && <span className="hideSm"> · @{live.leaderName}</span>}</> : 'Final price'}</div>
+              <div key={live?.currentCents ?? 'x'} className="bc goldtext roll bidPrice" style={{ fontSize: 42, lineHeight: 1 }}>{dollars(live ? live.currentCents ?? live.minNextCents : item?.finalCents)}</div>
             </div>
             <div style={{ position: 'relative', width: 62, height: 62, visibility: live ? 'visible' : 'hidden' }} role="timer" aria-label={`${secs} seconds left`}>
               <svg viewBox="0 0 60 60" width="62" height="62" style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
@@ -191,7 +201,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
               <button type="button" onClick={() => setMaxOpen((o) => !o)} disabled={!live} className="btn" style={{ ...GHOST, opacity: !live ? 0.6 : 1 }} aria-expanded={maxOpen}>Set a max bid</button>
             </div>
             {maxOpen && live && (
-              <form onSubmit={placeMax} className="pop" style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <form onSubmit={placeMax} className="pop maxForm" style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <label htmlFor="maxbid" style={{ fontSize: 12.5, color: 'var(--muted)' }}>We bid for you up to $</label>
                 <input id="maxbid" className="field" inputMode="decimal" required value={maxValue} onChange={(e) => setMaxValue(e.target.value.replace(/[^\d.]/g, ''))} placeholder={String(Math.round((nextCents / 100) * 2))} style={{ width: 120 }} autoFocus />
                 <button className="btn gold" disabled={busy} style={{ ...BTN, height: 40, fontWeight: 700, border: 0, color: '#0A1030' }}>Save max bid</button>
@@ -240,8 +250,9 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
 
       {joinOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 70, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--dimmer)', backdropFilter: 'blur(6px)', padding: 16 }} onClick={() => { setJoinOpen(false); setPending(null); }}>
-          <div role="dialog" aria-modal="true" aria-label="Join to bid" onClick={(e) => e.stopPropagation()} className="glass edge pop" style={{ position: 'relative', width: '100%', maxWidth: 440, borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 14, background: 'var(--panel)' }}>
-            <button type="button" onClick={() => { setJoinOpen(false); setPending(null); }} aria-label="Close" className="arrow" style={{ position: 'absolute', right: 12, top: 12 }}>×</button>
+          <div role="dialog" aria-modal="true" aria-label="Join to bid" onClick={(e) => e.stopPropagation()} className="glass edge pop" style={{ position: 'relative', width: '100%', maxWidth: 440, maxHeight: '100%', overflowY: 'auto', borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 14, background: 'var(--panel)' }}>
+            <button type="button" onClick={() => { setJoinOpen(false); setPending(null); }} aria-label="Close" className="arrow" style={{ position: 'absolute', zIndex: 2, right: 12, top: 12, fontSize: 18 }}>×</button>
+            <b className="bc" style={{ fontSize: 15, letterSpacing: '.06em', color: 'var(--teal)', lineHeight: '24px' }}>Join to bid</b>
             <JoinForm start={{ signedIn: !!me, profileDone: !!me?.profileDone, hasCard: !!me?.hasCard }} next={`/live/${slug}`} needCard={needCard} mode="join" />
           </div>
         </div>

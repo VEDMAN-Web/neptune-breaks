@@ -65,7 +65,7 @@ export default async function Home() {
               <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{demo.liveBanner}</span>
               <span style={{ color: 'var(--muted)', flex: 'none' }}><Icon name="right" size={13} /></span>
             </Link>
-            <h1 className="bc" style={{ margin: '18px 0 0', fontSize: 'clamp(50px,5.4vw,74px)', lineHeight: 0.94 }}>
+            <h1 className="bc heroH1" style={{ margin: '18px 0 0', fontSize: 'clamp(50px,5.4vw,74px)', lineHeight: 0.94 }}>
               <span className="line"><span>{home.heroLine1}</span></span>
               <span className="line"><span className="goldtext" style={{ animation: 'lineUp 1s cubic-bezier(.23,1,.32,1) .12s both, gShift 6s ease-in-out infinite' }}>{home.heroLine2}</span></span>
             </h1>

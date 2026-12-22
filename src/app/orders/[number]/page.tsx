@@ -33,7 +33,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
     <Shell page="order">
       <div className="lg mx-auto flex max-w-[860px] flex-col gap-5 px-4 sm:px-8">
         <div>
-          <Link href="/wins" className="text-sm font-semibold text-violet">← Your wins &amp; orders</Link>
+          <Link href="/wins" className="inline-block py-2 text-sm font-semibold text-violet">← Your wins &amp; orders</Link>
           <h1 className="num mt-1 text-4xl font-bold">{o.number}</h1>
           <p className="text-slate">{o.kind === 'shop' ? 'Shop order' : `Show: ${show?.title ?? ''}`} · from {seller?.name} · {o.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
         </div>
@@ -58,7 +58,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             {o.lines.map((l) => (
               <li key={String(l.itemId)} className="flex items-center gap-4 py-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={pic.get(String(l.itemId)) ?? show?.cover ?? '/img/site/box-aurora.webp'} alt="" className="h-20 w-16 shrink-0 rounded-lg object-contain" loading="lazy" />
+                <img src={pic.get(String(l.itemId)) ?? show?.cover ?? '/img/site/box-aurora.webp'} alt="" className={pic.get(String(l.itemId)) ? 'h-20 w-16 shrink-0 rounded-lg object-contain' : 'h-11 w-16 shrink-0 rounded-lg object-cover'} loading="lazy" />
                 <span className="flex-1 font-semibold">{l.name}</span><span className="num font-bold">{usd(l.cents)}</span>
               </li>
             ))}

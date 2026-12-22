@@ -15,7 +15,7 @@ export function CountBoxes({ at }: { at: number }) {
   return (
     <div style={{ display: 'flex', gap: 8 }} role="timer" aria-label="Time until the show starts">
       {parts.map(([v, l]) => (
-        <div key={l} style={{ width: 64, padding: '8px 0', borderRadius: 12, textAlign: 'center', background: 'var(--soft)', border: '1px solid var(--line)' }}>
+        <div key={l} className="countBox" style={{ width: 64, padding: '8px 0', borderRadius: 12, textAlign: 'center', background: 'var(--soft)', border: '1px solid var(--line)' }}>
           <div className="bc goldtext" style={{ fontSize: 30, lineHeight: 1 }} suppressHydrationWarning>{now == null ? '--' : pad(v)}</div>
           <div style={{ fontSize: 10, letterSpacing: '.1em', color: 'var(--muted)' }}>{l}</div>
         </div>
@@ -84,7 +84,7 @@ export function ShowTabs({ showId, teams, initial, boxNote, boxStats, rules, pri
                   const on = stars.includes(t.key);
                   return (
                     <button key={t.key} type="button" onClick={() => star(t.key)} disabled={t.sold} aria-pressed={on} className="glass card" style={{ borderRadius: 12, padding: '10px 12px', minHeight: 56, lineHeight: 1.3, display: 'flex', alignItems: 'center', gap: 10, cursor: t.sold ? 'default' : 'pointer', textAlign: 'left', color: 'var(--ink)', opacity: t.sold ? 0.55 : 1, ...(on ? { borderColor: '#E8C766' } : {}) }}>
-                      <span className="bc" style={{ width: 34, height: 34, borderRadius: 9, display: 'grid', placeItems: 'center', color: '#fff', fontSize: 13, flex: 'none', background: t.color }}>{t.key}</span>
+                      <span className="bc" style={{ minWidth: 34, height: 34, borderRadius: 9, display: 'grid', placeItems: 'center', color: '#fff', fontSize: 13, flex: 'none', background: t.color }}>{t.key}</span>
                       <span style={{ flex: 1, minWidth: 0 }}><b style={{ display: 'block', fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</b><span style={{ fontSize: 11, color: 'var(--muted)' }}>{t.sold ? 'Sold' : on ? 'Starred' : 'Opens live'}</span></span>
                       <span style={{ transition: 'all .3s', color: on ? '#E8C766' : 'var(--muted)', transform: on ? 'scale(1.15)' : undefined }}>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></svg>

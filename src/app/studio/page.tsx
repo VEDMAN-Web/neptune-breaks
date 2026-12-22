@@ -37,20 +37,20 @@ export default async function StudioHome() {
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="glass rounded-[22px] p-5">
+        <section className="glass min-w-0 rounded-[22px] p-5">
           <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Your next shows</h2><Link href="/studio/shows/new" className="btn gold h-10 px-4 text-sm font-bold">+ Plan a show</Link></div>
           {shows.length === 0 ? <p className="text-slate">No shows planned yet.</p> : (
             <ul className="flex flex-col gap-2">{shows.map((s) => (
               <li key={String(s._id)} className="flex items-center gap-3 rounded-xl bg-card/60 p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {s.cover ? <img src={s.cover} alt="" className="h-12 w-20 rounded-lg object-cover" /> : <span className="h-12 w-20 rounded-lg" style={{ background: s.art }} />}
+                {s.cover ? <img src={s.cover} alt="" className="h-12 w-16 shrink-0 rounded-lg object-cover sm:w-20" /> : <span className="h-12 w-20 rounded-lg" style={{ background: s.art }} />}
                 <span className="min-w-0 flex-1"><b className="block truncate">{s.title}</b><span className="text-sm text-slate">{showWhen(s.startsAt, s.status)}</span></span>
-                <Link href={`/host/${s.slug}`} className="btn btn-dark h-9 px-3 text-xs">{s.status === 'live' ? 'Open console' : 'Host console'}</Link>
+                <Link href={`/host/${s.slug}`} className="btn btn-dark h-9 shrink-0 px-3 text-xs">{s.status === 'live' ? 'Open console' : 'Host console'}</Link>
               </li>
             ))}</ul>
           )}
         </section>
-        <section className="glass flex flex-col gap-3 rounded-[22px] p-5">
+        <section className="glass flex min-w-0 flex-col gap-3 rounded-[22px] p-5">
           <h2 className="text-lg font-bold">Quick start</h2>
           {[['/studio/listings/new', 'List a card', 'Photos, grade and price. Takes a minute.'], ['/studio/orders', 'Ship orders', 'Pack, add tracking, done.'], ['/studio/payouts', 'Payouts', seller.payoutsReady || !process.env.STRIPE_SECRET_KEY ? 'Your payout setup is done.' : 'Finish bank details with Stripe to get paid.']].map(([href, t, sub]) => (
             <Link key={href} href={href} className="lift flex items-center justify-between gap-3 rounded-xl bg-card/70 p-4"><span><b>{t}</b><br /><span className="text-sm text-slate">{sub}</span></span><span className="text-violet">→</span></Link>

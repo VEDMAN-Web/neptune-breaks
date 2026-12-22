@@ -11,9 +11,12 @@ export function Motion() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const els = Array.from(document.querySelectorAll('.nb .rv, .nb .rvs'));
     let io: IntersectionObserver | null = null;
+    // Anything above the bottom of the screen counts as seen, however fast the scroll, so no section can stay
+    // hidden. Phones start a little before the section arrives, because a flick covers a whole screen.
+    const rootMargin = window.matchMedia('(hover: none)').matches ? '100000px 0px 160px 0px' : '100000px 0px -60px 0px';
     if (reduce || !('IntersectionObserver' in window)) els.forEach((e) => e.classList.add('in'));
     else {
-      io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io?.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io?.unobserve(e.target); } }), { threshold: 0, rootMargin });
       els.forEach((e) => io!.observe(e));
     }
     // Loops only run where they can be seen, so scrolling has nothing extra to draw.

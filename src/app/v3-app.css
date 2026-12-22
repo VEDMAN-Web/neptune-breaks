@@ -85,7 +85,6 @@
   .nb .showAside { position: static !important; }
 }
 @media (max-width: 700px) { .nb .teamGrid { grid-template-columns: 1fr 1fr !important; } .nb .showHero > div:first-child { padding: 22px !important; } }
-@media (max-width: 420px) { .nb .teamGrid { grid-template-columns: minmax(0,1fr) !important; } }
 @media (max-width: 900px) { .nb .cartGrid > aside { position: static !important; } }
 
 /* Join page */
@@ -106,8 +105,7 @@
 @media (max-width: 800px) {
   .nb .liveGrid { grid-template-columns: minmax(0,1fr) !important; padding: 10px 12px 20px !important; }
   .nb .liveChat { position: static !important; height: 420px !important; }
-  .nb .bidPanel { grid-template-columns: 1fr auto !important; }
-  .nb .bidPanel > div:nth-child(3) { display: none; }
+  .nb .bidPanel { grid-template-columns: minmax(0,1fr) auto auto !important; gap: 12px !important; padding: 12px 14px !important; }
   .nb .bidBtns { grid-template-columns: 1fr 1fr !important; }
   .nb .bidBtns > :first-child { grid-column: 1 / -1; }
 }
@@ -162,3 +160,103 @@
 .nb .pg-live .block.now { animation: nowScale 1.6s ease-in-out infinite; }
 .nb .ring::after, .nb .now::after, .nb .block::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 5px rgba(255,59,92,.26); animation: glowO 1.8s ease-in-out infinite; pointer-events: none; }
 .nb .now::after, .nb .block::after { inset: -1px; box-shadow: 0 0 0 5px rgba(var(--teal-rgb),.3); }
+
+/* ---------- Phones ---------- */
+.nb .tabBar, .nb .phoneFilters, .nb .filterBtn { display: none; }
+.nb .lg .btn.gold { background: linear-gradient(135deg,#FFF1B8 0%,#E8C766 30%,#B8912F 62%,#F3D98B 100%); }
+.nb a, .nb button, .nb label, .nb summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* Touch screens: no sticky hover states, no invisible hover buttons over card pictures, native swiping. */
+@media (hover: none) {
+  .nb .card:hover { transform: none; }
+  .nb .btn:hover { transform: none; filter: none; }
+  .nb .btn:active { transform: scale(.97); }
+  .cv { content-visibility: visible; }
+  .nb .quick, .nb .hoverOnly, .nb .carArrow { display: none !important; }
+  .nb .chatReport { opacity: .5; padding: 4px !important; }
+  .nb .carView { overflow-x: auto !important; overflow-y: hidden !important; scroll-snap-type: x mandatory; scroll-padding-left: 4px; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: none !important; mask-image: none !important; }
+  .nb .carView::-webkit-scrollbar { display: none; }
+  .nb .carView .track { transform: none !important; width: max-content; }
+  .nb .carView .track > * { scroll-snap-align: start; }
+}
+@media (max-width: 900px) {
+  /* iPhones zoom the page in on any field smaller than 16px. */
+  input:not([type=range]):not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+  .nb .shopAside { display: none; }
+  .nb .filterChk:checked ~ .shopAside { display: block; animation: pop .3s cubic-bezier(.23,1,.32,1); }
+  .nb .filterBtn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-bg); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .nb .filterChk:focus-visible + .filterBtn { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .nb .phoneFilters { display: block; min-width: 0; }
+  .nb .sportRow { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; }
+  .nb .sportRow::-webkit-scrollbar { display: none; }
+  .nb .sportRow .chip { height: 38px; padding: 0 15px; flex: none; font-size: 13.5px; }
+  .nb .shopGrid { gap: 12px !important; }
+  /* Card page: picture, then price and buy buttons, then the rest. */
+  .nb .pgrid { display: flex; flex-direction: column; gap: 16px; }
+  .nb .pgrid > :first-child { display: contents !important; }
+  .nb .pgrid > :first-child > :nth-child(n+2) { order: 3; }
+}
+@media (max-width: 760px) {
+  .nb { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .nb .tabBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; padding: 7px 6px calc(7px + env(safe-area-inset-bottom)); background: var(--header-bg); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -22px rgba(40,30,90,.5); }
+  .nb .tabBar a { position: relative; flex: 1; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .nb .tabBar a.on { color: var(--gold-ink); }
+  .nb .tabDot { position: absolute; top: 4px; left: calc(50% + 9px); width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
+  .nb .toast { bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+  .nb .hdrNav { display: none !important; }
+  .nb .hdrRow { flex-wrap: nowrap; height: 56px !important; padding: 0 16px !important; gap: 10px !important; }
+  .nb .hdrRow > div:last-child { gap: 7px !important; }
+  .nb .hdrRow .btn:not(.gold) { width: 38px !important; height: 38px !important; }
+  .nb .hdrRow .btn.gold { height: 38px !important; }
+  .nb .hdrRow .logoText { font-size: 18.5px !important; }
+  /* Straight left edges on narrow screens: justified lines leave wide gaps between words here. */
+  .nb p, .nb .desc { text-align: left; text-wrap: wrap; }
+  .nb .stepsGrid .desc { text-align: center; }
+  .nb .heroH1 { font-size: clamp(36px,12.4vw,60px) !important; margin-top: 14px !important; }
+  .nb .joinH1 { font-size: clamp(34px,11vw,46px) !important; }
+  .nb .showH1 { font-size: clamp(27px,8vw,36px) !important; text-wrap: balance; }
+  .nb footer nav { gap: 0 !important; }
+  .nb footer nav a { padding: 8px 0; font-size: 13.5px; }
+  .nb footer nav b { margin-bottom: 4px; }
+  .nb .lnk { padding-top: 10px; padding-bottom: 10px; }
+  .nb .pip { position: relative; }
+  .nb .pip::before { content: ''; position: absolute; inset: -14px -3px; }
+  .nb .chip { min-height: 34px; }
+  .nb .shopHead [role=group] a { height: 36px !important; }
+  .nb button.lnk { min-height: 40px; }
+  .nb .showCount { flex: 1 1 100% !important; min-width: 0; }
+  .nb .countBox { width: auto !important; flex: 1; }
+  .nb .teamGrid { gap: 8px !important; }
+  .nb .teamGrid > button { padding: 8px !important; gap: 7px !important; }
+  /* Sign-up form first, story second. */
+  .nb .joinForm { order: -1; }
+  .nb .joinArt { padding: 26px 22px !important; }
+  /* Bidding: name, price and clock always in one line. */
+  .nb .bidName { font-size: 23px !important; }
+  .nb .bidPrice { font-size: 34px !important; }
+  .nb .bidStatus { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nb .bidPanel [role=timer], .nb .bidPanel [role=timer] svg { width: 54px !important; height: 54px !important; }
+  /* Card page picture */
+  .nb .cardStage { min-height: 0 !important; padding: 26px 0 112px !important; }
+  .nb .cardBig { width: min(230px, 64vw) !important; }
+  .nb .cardThumbs { left: 50% !important; top: auto !important; bottom: 12px; transform: translateX(-50%) !important; flex-direction: row !important; }
+}
+@media (max-width: 379px) { .nb .hdrRow .hdrSearchBtn { display: none !important; } }
+@media (max-width: 760px) {
+  [data-theme=light] .nb { --header-bg: #FFFFFF; }
+  [data-theme=dark] .nb { --header-bg: #070B1C; }
+  /* Rows of cards run to the edge of the screen, so it is clear there is more to swipe. */
+  .nb .carView { margin-right: -20px !important; }
+  .nb .carView .track { padding-right: 20px; }
+  .nb .shopLive { flex-wrap: nowrap !important; padding: 4px 14px !important; }
+  .nb .shopLive .lnk { flex: none; }
+  .nb .shopLiveT { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nb .shopHead { margin-top: 14px !important; gap: 12px !important; }
+  .nb .shopHead > div:last-child { justify-content: flex-start !important; }
+}
+.nb .field::placeholder { color: var(--muted); opacity: .75; }
+@media (max-width: 760px) {
+  .nb .maxForm > label { flex: 1 1 100%; }
+  .nb .maxForm > input { flex: 1; width: auto !important; min-width: 0; height: 48px; }
+  .nb .maxForm > button { height: 48px !important; }
+}

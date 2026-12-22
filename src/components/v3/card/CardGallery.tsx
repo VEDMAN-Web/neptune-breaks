@@ -19,7 +19,7 @@ export function CardGallery({ photos, alt, art }: { photos: string[]; alt: strin
   const rx = tilt ? -tilt.y * 12 : 4;
   const src = photos[pic];
   return (
-    <div ref={stage} onPointerMove={(e) => { const r = stage.current!.getBoundingClientRect(); setTilt({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }); }} onPointerLeave={() => setTilt(null)}
+    <div ref={stage} onPointerMove={(e) => { const r = stage.current!.getBoundingClientRect(); setTilt({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }); }} onPointerLeave={() => setTilt(null)} onPointerCancel={() => setTilt(null)} className="cardStage"
       style={{ flex: 1, position: 'relative', borderRadius: 20, background: 'var(--player-bg)', boxShadow: 'var(--player-shadow)', minHeight: 420, display: 'grid', placeItems: 'center', overflow: 'hidden', padding: '28px 0' }}>
       {photos.length > 1 && (
         <div className="glass cardThumbs" role="group" aria-label="Photos" style={{ position: 'absolute', zIndex: 2, left: 14, top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', gap: 6, padding: 6, borderRadius: 14 }}>
@@ -31,11 +31,11 @@ export function CardGallery({ photos, alt, art }: { photos: string[]; alt: strin
         </div>
       )}
       <div aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '-10%', width: 320, height: '120%', transform: 'translateX(-50%)', clipPath: 'polygon(40% 0,60% 0,100% 100%,0 100%)', background: 'linear-gradient(180deg,var(--cone),transparent 70%)' }} />
-      <div style={{ animation: 'bob 6s ease-in-out infinite', width: 'min(250px, calc(100% - 170px))' }}>
+      <div className="cardBig" style={{ animation: 'bob 6s ease-in-out infinite', width: 'min(250px, calc(100% - 170px))' }}>
         <div style={{ position: 'relative', width: '100%', padding: 8, borderRadius: 16, background: 'linear-gradient(150deg,#DDE5FF,#8E9CF5 35%,#F4CBFF 60%,#A9F3E8)', boxShadow: 'var(--cardglow)', transform: `perspective(900px) rotateY(${ry}deg) rotateX(${rx}deg)`, transition: tilt ? 'transform .15s ease-out' : 'transform 1.2s cubic-bezier(.65,0,.35,1)' }}>
           <div className="shine" style={{ borderRadius: 10, overflow: 'hidden' }}>
             {src
-              ? <Image src={src} alt={alt} width={240} height={336} sizes="250px" priority style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover' }} />
+              ? <Image src={src} alt={alt} width={240} height={336} sizes="280px" quality={88} priority style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover' }} />
               : <span style={{ display: 'block', width: '100%', aspectRatio: '5/7', background: art }} />}
           </div>
         </div>
@@ -45,7 +45,7 @@ export function CardGallery({ photos, alt, art }: { photos: string[]; alt: strin
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5M11 8v6M8 11h6" /></svg>
         </button>
       )}
-      <span className="glass" style={{ position: 'absolute', left: 14, bottom: 14, padding: '4px 10px', borderRadius: 8, fontSize: 12 }}>Hover to tilt{photos.length > 1 ? ` · ${photos.length} photos` : ''}</span>
+      <span className="glass hoverOnly" style={{ position: 'absolute', left: 14, bottom: 14, padding: '4px 10px', borderRadius: 8, fontSize: 12 }}>Hover to tilt{photos.length > 1 ? ` · ${photos.length} photos` : ''}</span>
       {zoom && src && (
         <div role="dialog" aria-modal="true" aria-label={alt} onClick={() => setZoom(false)} onKeyDown={(e) => e.key === 'Escape' && setZoom(false)}
           style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'var(--dimmer)', backdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', padding: 20, cursor: 'zoom-out' }}>

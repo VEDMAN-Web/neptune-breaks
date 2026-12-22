@@ -1,6 +1,7 @@
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { Motion } from './Motion';
+import { TabBar } from './TabBar';
 
 // Twinkling stars and soft colour glows behind every page. Fixed positions so the server HTML never changes.
 const STARS = Array.from({ length: 40 }, (_, i) => ({ left: (i * 37) % 100, top: (i * 53) % 100, size: i % 2 ? 3 : 2, delay: (i * 0.7) % 4, dur: 3 + (i % 4) }));
@@ -28,6 +29,7 @@ export function Shell({ children, active, page, footer = true }: { children: Rea
         <main id="main" className={page ? `pg-${page}` : undefined}>{children}</main>
         {footer && <Footer />}
       </div>
+      <TabBar page={page} />
       <Motion />
     </div>
   );

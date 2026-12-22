@@ -15,7 +15,7 @@ export function Notices({ items }: { items: N[] }) {
   const open = (id: string) => { void fetch('/api/notices/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); };
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between"><span className="font-semibold text-slate">{unread} unread</span>{unread > 0 && <button className="font-semibold text-violet" onClick={() => void markAll()}>Mark all as read</button>}</div>
+      <div className="flex items-center justify-between"><span className="font-semibold text-slate">{unread} unread</span>{unread > 0 && <button className="py-2.5 font-semibold text-violet" onClick={() => void markAll()}>Mark all as read</button>}</div>
       {list.length === 0 && (
         <div className="glass flex flex-col items-center gap-2 rounded-[24px] p-10 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}

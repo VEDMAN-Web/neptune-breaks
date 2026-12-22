@@ -170,7 +170,7 @@ export function BoardDemo({ label, title, text, cta, href }: { label: string; ti
         {CODES.map((c, i) => {
           const h = HUES[(i * 3) % 10];
           if (sold.has(i)) return <div key={c + 's'} className="sold" style={{ ...TILE, color: '#fff', textShadow: '0 1px 1px rgba(0,0,0,.2)', background: `linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%), linear-gradient(135deg,${h[0]},${h[1]})`, boxShadow: `0 10px 20px -12px ${h[0]}, inset 0 1px 0 rgba(255,255,255,.25)` }}><span className="bc" style={{ fontSize: 15, letterSpacing: '.04em' }}>{c}</span><span style={{ fontSize: 10.5, fontWeight: 600 }}>${40 + ((i * 13) % 90)}</span></div>;
-          if (i === nowI) return <div key={c + 'n'} className="block" style={{ ...TILE, color: 'var(--ink)' }}><span className="bc" style={{ fontSize: 15, letterSpacing: '.04em' }}>{c}</span><span style={{ fontSize: 10.5, fontWeight: 600 }}>on the block</span></div>;
+          if (i === nowI) return <div key={c + 'n'} className="block" style={{ ...TILE, color: 'var(--ink)' }}><span className="bc" style={{ fontSize: 15, letterSpacing: '.04em' }}>{c}</span><span style={{ fontSize: 10.5, fontWeight: 600, whiteSpace: 'nowrap' }}>on <span className="hideSm">the </span>block</span></div>;
           return <div key={c} style={{ ...TILE, background: 'var(--tile)', color: 'var(--tile-ink)', boxShadow: `inset 0 -3px 0 ${h[0]}99` }}><span className="bc" style={{ fontSize: 15, letterSpacing: '.04em' }}>{c}</span><span style={{ fontSize: 10.5, fontWeight: 600 }}>open</span></div>;
         })}
       </div>

@@ -80,8 +80,8 @@ export async function ShopView({ sp, sportSlug }: { sp: SP; sportSlug?: string }
         {liveShow && (
           <div className="glass up shopLive" style={{ borderRadius: 14, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, flexWrap: 'wrap' }}>
             <span className="bc ring" style={{ background: 'var(--live)', color: '#fff', padding: '1px 8px', borderRadius: 6, fontSize: 12, letterSpacing: '.08em' }}>Live</span>
-            <b>{liveShow.title} is live</b>
-            <span className="desc" style={{ color: 'var(--muted)' }}>Win a spot, then add singles from the same seller. They ship free in your box.</span>
+            <b className="shopLiveT">{liveShow.title}<span className="hideSm"> is live</span></b>
+            <span className="desc hideSm" style={{ color: 'var(--muted)' }}>Win a spot, then add singles from the same seller. They ship free in your box.</span>
             <Link href={`/live/${liveShow.slug}`} className="lnk" style={{ marginLeft: 'auto' }}>Watch now →</Link>
           </div>
         )}
@@ -105,6 +105,14 @@ export async function ShopView({ sp, sportSlug }: { sp: SP; sportSlug?: string }
         </div>
 
         <div className="shopGrid" style={{ marginTop: 18, display: 'grid', gridTemplateColumns: '210px 1fr', gap: 26, alignItems: 'start' }}>
+          <div className="phoneFilters">
+            <div className="sportRow">
+              {SPORTS.filter((s) => s === 'All' || counts[s]).map((s) => <Link key={s} href={href({ sport: s === 'All' ? undefined : s })} className={`chip${sport === s ? ' on' : ''}`} aria-current={sport === s ? 'true' : undefined}>{s}</Link>)}
+            </div>
+          </div>
+          {/* Filters open under this button on phones. The key closes them again once a filter is picked. */}
+          <input key={`${sport}${grade}${min}${max}${q}`} type="checkbox" id="shop-filters" className="sr filterChk" />
+          <label htmlFor="shop-filters" className="filterBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>Search and filter{active.length > 0 ? ` (${active.length})` : ''}</label>
           <aside className="glass up d1 shopAside" style={{ position: 'sticky', top: 76, borderRadius: 16, padding: '4px 16px 14px' }} aria-label="Filters">
             <form action={sportSlug ? `/shop/${sportSlug}` : '/shop'} role="search" style={{ ...ROW }}>
               <div style={LABEL}>Search</div>

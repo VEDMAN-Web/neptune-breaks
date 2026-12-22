@@ -33,7 +33,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ n
           <div className="joinArt" style={{ position: 'relative', background: 'var(--player-bg)', padding: 36, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden', gap: 24 }}>
             <div style={{ position: 'relative', zIndex: 2 }}>
               <div style={EYEBROW}>{copy.eyebrow}</div>
-              <h1 className="bc" style={{ margin: '8px 0 0', fontSize: 50, lineHeight: 0.95 }}>
+              <h1 className="bc joinH1" style={{ margin: '8px 0 0', fontSize: 50, lineHeight: 0.95 }}>
                 <span className="line"><span>{copy.line1}</span></span>
                 <span className="line"><span className="goldtext" style={{ animationDelay: '.12s' }}>{copy.line2}</span></span>
               </h1>

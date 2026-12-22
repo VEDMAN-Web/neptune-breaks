@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usd } from '@/lib/money';
 import type { CartGroup } from '@/server/shop';
@@ -29,6 +29,8 @@ export function CartView({ groups, totalCents, count, card, recs, liveWins }: { 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [done, setDone] = useState<string[] | null>(null);
+  // The thank-you message replaces the cart at the top of the page, so go there.
+  useEffect(() => { if (done) window.scrollTo(0, 0); }, [done]);
   const router = useRouter();
   const itemsCents = groups.reduce((a, g) => a + g.itemsCents, 0);
   const shipCents = groups.reduce((a, g) => a + g.shippingCents, 0);
@@ -88,7 +90,7 @@ export function CartView({ groups, totalCents, count, card, recs, liveWins }: { 
                 <span className="gold" style={{ width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700, color: '#0A1030', flex: 'none' }}>{g.sellerName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>
                 <b style={{ flex: 1, minWidth: 140, fontSize: 14 }}>{g.sellerName}</b>
                 <span style={{ fontSize: 12, fontWeight: 600, display: 'inline-flex', gap: 6, alignItems: 'center', height: 28, padding: '0 10px', borderRadius: 999, ...(g.shippingCents === 0 ? { color: 'var(--teal)', background: 'rgba(var(--teal-rgb),.1)' } : { color: 'var(--muted)', background: 'var(--soft)' }) }}>
-                  <Icon name="box" size={14} />{g.shippingCents === 0 ? `Ships free ${g.shipNote.replace(/^Free · /, '')}` : `${usd(g.shippingCents, { cents: true })} shipping, one box`}
+                  <Icon name="box" size={14} />{g.shippingCents === 0 ? `Free, ${g.shipNote.replace(/^Free · /, '')}` : `${usd(g.shippingCents, { cents: true })} shipping, one box`}
                 </span>
               </div>
               {g.lines.map((l) => (

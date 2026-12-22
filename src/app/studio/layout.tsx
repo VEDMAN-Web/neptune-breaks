@@ -27,7 +27,7 @@ export default async function StudioLayout({ children }: { children: React.React
         <header className="glass flex flex-wrap items-center gap-3 rounded-[20px] px-4 py-2.5">
           <Logo />
           <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold tracking-wide text-paper">SELLER STUDIO</span>
-          <span className="flex-1 truncate font-semibold">{seller.name}</span>
+          <span className="hidden flex-1 truncate font-semibold sm:block">{seller.name}</span><span className="flex-1 sm:hidden" />
 
           <Link href={`/seller/${seller.slug}`} className="btn btn-ghost h-10 text-sm">View my shop</Link>
         </header>

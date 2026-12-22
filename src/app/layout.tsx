@@ -16,10 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
     formatDetection: { telephone: false },
   };
 }
-export const viewport: Viewport = {
-  width: 'device-width', initialScale: 1,
-  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#F7F5FF' }, { media: '(prefers-color-scheme: dark)', color: '#060A18' }],
-};
+export async function generateViewport(): Promise<Viewport> {
+  const { theme } = await getContent('site');
+  return { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: theme === 'dark' ? '#070B1C' : '#FFFFFF' };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The admin picks light or dark for the whole site; there is no visitor switch.

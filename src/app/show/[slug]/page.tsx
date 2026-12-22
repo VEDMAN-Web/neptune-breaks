@@ -70,7 +70,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
                   {seller.verified && <span style={{ fontSize: 12, color: 'var(--teal)', display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="check" size={13} />Verified</span>}
                 </Link>
               )}
-              <h1 className="bc" style={{ margin: '12px 0 0', fontSize: 36, lineHeight: 1 }}>{show.title}</h1>
+              <h1 className="bc showH1" style={{ margin: '12px 0 0', fontSize: 36, lineHeight: 1 }}>{show.title}</h1>
               <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12 }}>
                 <span className="chip" style={{ cursor: 'default' }}>{when}</span>
                 <span className="chip" style={{ cursor: 'default' }}>{isTeam ? 'Pick your team' : 'Singles + giveaways'}</span>
@@ -81,7 +81,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
                 <CopyLink path={path} />
               </div>
             </div>
-            <div className="glass" style={{ flex: '0 0 auto', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="glass showCount" style={{ flex: '0 0 auto', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
               {show.status === 'scheduled' ? (
                 <>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>Starts in</span>

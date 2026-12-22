@@ -13,7 +13,7 @@ export function Logo({ name = 'Neptune Breaks' }: { name?: string }) {
   return (
     <Link href="/" aria-label={`${name} home`} style={{ display: 'flex', alignItems: 'center', gap: 9, color: 'var(--ink)' }}>
       <LogoMark />
-      <span className="bc" style={{ fontSize: 21, letterSpacing: '.06em' }}>{first} {rest.length > 0 && <span className="goldtext">{rest.join(' ')}</span>}</span>
+      <span className="bc logoText" style={{ fontSize: 21, whiteSpace: 'nowrap', letterSpacing: '.06em' }}>{first} {rest.length > 0 && <span className="goldtext">{rest.join(' ')}</span>}</span>
     </Link>
   );
 }
