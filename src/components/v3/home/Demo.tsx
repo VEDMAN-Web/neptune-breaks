@@ -24,11 +24,11 @@ function useTick(ref: React.RefObject<HTMLElement | null>) {
 
 const PEOPLE_COLORS = ['#F3D98B', '#34D8C8', '#B9A6FF', '#FFB3C7', '#9EF0E4'];
 const STARS = Array.from({ length: 14 }, (_, i) => ({ left: (i * 29) % 100, top: (i * 41) % 100, delay: (i * 0.4).toFixed(1) }));
-const SPARKS: [number, number, number, string, string][] = [[-84, 80, 5, '#E8C766', '0s'], [-58, 90, 3, '#9EF0E4', '-.8s'], [-30, 96, 4, '#F2C6FF', '-2.1s'], [6, 98, 3, '#E8C766', '-1.4s'], [34, 94, 5, '#9EF0E4', '-2.7s'], [62, 88, 3, '#E8C766', '-.4s'], [84, 80, 4, '#F2C6FF', '-1.9s']];
+const SPARKS: [number, number, number, string, string][] = [[-112, 100, 5, '#E8C766', '0s'], [-78, 110, 3, '#9EF0E4', '-.8s'], [-40, 116, 4, '#F2C6FF', '-2.1s'], [8, 118, 3, '#E8C766', '-1.4s'], [46, 114, 5, '#9EF0E4', '-2.7s'], [84, 108, 3, '#E8C766', '-.4s'], [112, 100, 4, '#F2C6FF', '-1.9s']];
 const FAN_POS: React.CSSProperties[] = [
   { transform: 'rotate(-4deg)', zIndex: 3, boxShadow: 'var(--cardglow)' },
-  { transform: 'translate(-70px,12px) rotate(-14deg) scale(.86)', zIndex: 2, opacity: 0.85 },
-  { transform: 'translate(70px,12px) rotate(10deg) scale(.86)', zIndex: 1, opacity: 0.85 },
+  { transform: 'translate(-94px,14px) rotate(-13deg) scale(.88)', zIndex: 2 },
+  { transform: 'translate(94px,14px) rotate(10deg) scale(.88)', zIndex: 1 },
 ];
 
 export function HeroDemo({ images, title, teams, bidders, href }: { images: string[]; title: string; teams: string[]; bidders: string[]; href: string }) {
@@ -42,11 +42,11 @@ export function HeroDemo({ images, title, teams, bidders, href }: { images: stri
   const live = 12400 + Math.round(160 * Math.sin(s / 4) + 45 * Math.sin(s * 1.3));
   const ringColor = timer <= 2 ? 'var(--warn)' : 'var(--teal)';
   return (
-    <div ref={ref} className="up d2 heroPlayer" style={{ position: 'relative', height: 410, borderRadius: 22, overflow: 'hidden', background: 'var(--player-bg)', boxShadow: 'var(--player-shadow)', display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
+    <div ref={ref} className="up d2 heroPlayer" style={{ position: 'relative', height: 464, borderRadius: 22, overflow: 'hidden', background: 'var(--player-bg)', boxShadow: 'var(--player-shadow)', display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
         {STARS.map((st, i) => <span key={i} className="tw" style={{ position: 'absolute', left: `${st.left}%`, top: `${st.top}%`, width: 2, height: 2, borderRadius: 9, background: 'var(--star)', animationDelay: `-${st.delay}s` }} />)}
       </div>
-      <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ position: 'relative', zIndex: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: 6 }}>
           <span className="bc ring" style={{ background: 'var(--live)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 13, letterSpacing: '.08em' }}>Live</span>
           <span className="glass" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 9px', borderRadius: 6, fontSize: 12 }}><Icon name="eye" size={13} /><span className="num" suppressHydrationWarning>{live.toLocaleString('en-US')}</span> watching</span>
@@ -57,20 +57,20 @@ export function HeroDemo({ images, title, teams, bidders, href }: { images: stri
         <div className="stage" style={{ position: 'relative' }}>
           <div aria-hidden="true" style={{ position: 'absolute', left: '50%', top: -70, width: 300, height: 'calc(100% + 150px)', transform: 'translateX(-50%)', clipPath: 'polygon(40% 0,60% 0,100% 100%,0 100%)', background: 'linear-gradient(180deg,var(--cone),transparent 70%)', pointerEvents: 'none' }} />
           <div aria-hidden="true" style={{ position: 'absolute', left: '50%', bottom: 4, width: 230, height: 24, transform: 'translateX(-50%)', borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(20,15,60,.3), transparent 70%)', filter: 'blur(4px)' }} />
-          <div style={{ position: 'absolute', left: '50%', top: '50%', width: 0, height: 0 }}>
+          <div className="heroFan" style={{ position: 'absolute', left: '50%', top: '50%', width: 0, height: 0 }}>
             <div aria-hidden="true">{SPARKS.map(([l, t, sz, c, d], i) => <span key={i} className="spk" style={{ position: 'absolute', left: l, top: t, width: sz, height: sz, borderRadius: '50%', background: c, boxShadow: `0 0 ${sz > 3 ? 8 : 6}px ${c}`, animationDelay: d }} />)}</div>
-            <div style={{ position: 'absolute', left: -132, top: 80, width: 264, height: 38, borderRadius: '50%', border: '2px solid rgba(232,199,102,.75)', background: 'radial-gradient(ellipse, rgba(232,199,102,.25), transparent 70%)', boxShadow: '0 0 26px rgba(232,199,102,.45), inset 0 0 16px rgba(232,199,102,.3)' }} />
-            <span key={`w${s}`} className={s % 2 ? 'wvA' : 'wvB'} aria-hidden="true" style={{ position: 'absolute', left: -132, top: 80, width: 264, height: 38, borderRadius: '50%', border: '2px solid #E8C766' }} />
+            <div style={{ position: 'absolute', left: -168, top: 98, width: 336, height: 44, borderRadius: '50%', border: '2px solid rgba(232,199,102,.75)', background: 'radial-gradient(ellipse, rgba(232,199,102,.25), transparent 70%)', boxShadow: '0 0 26px rgba(232,199,102,.45), inset 0 0 16px rgba(232,199,102,.3)' }} />
+            <span key={`w${s}`} className={s % 2 ? 'wvA' : 'wvB'} aria-hidden="true" style={{ position: 'absolute', left: -168, top: 98, width: 336, height: 44, borderRadius: '50%', border: '2px solid #E8C766' }} />
             <div aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, animation: 'bob 5s ease-in-out infinite' }}>
               {fan.map((c, j) => (
-                <div key={j} className="fan" style={{ position: 'absolute', width: 110, left: -55, top: -78, padding: 5, borderRadius: 12, background: 'linear-gradient(150deg,#C9D6FF,#7C8CF0 30%,#F2C6FF 55%,#9EF0E4 80%,#E6ECFF)', ...c.style }}>
-                  <div className="shine" style={{ borderRadius: 7, overflow: 'hidden' }}>
-                    <Image src={c.img} alt="" width={100} height={140} sizes="100px" priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover' }} />
+                <div key={j} className="fan" style={{ position: 'absolute', width: 160, left: -80, top: -122, padding: 6, borderRadius: 14, background: 'linear-gradient(150deg,#C9D6FF,#7C8CF0 30%,#F2C6FF 55%,#9EF0E4 80%,#E6ECFF)', ...c.style }}>
+                  <div className="shine" style={{ borderRadius: 9, overflow: 'hidden' }}>
+                    <Image src={c.img} alt="" width={148} height={207} sizes="280px" quality={88} priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover' }} />
                   </div>
                 </div>
               ))}
             </div>
-            <span key={`p${s}`} className={`glass ${s % 2 ? 'plA' : 'plB'}`} style={{ position: 'absolute', left: 76, top: -104, zIndex: 3, display: 'flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 99, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
+            <span key={`p${s}`} className={`glass ${s % 2 ? 'plA' : 'plB'}`} style={{ position: 'absolute', left: 88, top: -140, zIndex: 3, display: 'flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: 99, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
               <b className="goldtext">{k === 0 ? 'Opening bid' : '+$4'}</b><span style={{ color: 'var(--muted)' }}>{people[bi]}</span>
             </span>
           </div>

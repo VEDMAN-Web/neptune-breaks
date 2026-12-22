@@ -10,6 +10,7 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [390, 640, 828, 1080, 1280, 1600],
     imageSizes: [64, 100, 140, 180, 220, 280, 360],
+    qualities: [75, 88],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   experimental: { optimizePackageImports: ['socket.io-client'] },

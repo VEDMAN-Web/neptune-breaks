@@ -43,7 +43,8 @@
   .nb .stepsLine { display: none; }
   .nb .spotGrid { grid-template-columns: repeat(5,1fr) !important; gap: 6px !important; }
   .nb .boardGrid { padding: 18px !important; }
-  .nb .heroPlayer { height: 360px !important; }
+  .nb .heroPlayer { height: 440px !important; }
+  .nb .heroFan { transform: scale(.88); }
   .nb .trustRow { flex-wrap: wrap; justify-content: flex-start !important; column-gap: 16px !important; row-gap: 6px !important; }
   .nb .heroBtns { grid-template-columns: 1fr !important; }
   .nb .chipRow { overflow-x: auto; max-width: calc(100vw - 40px); scrollbar-width: none; margin-right: 0 !important; }

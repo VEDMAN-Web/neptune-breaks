@@ -115,11 +115,13 @@ export default async function Home() {
                 const href = realShow(x.title);
                 return (
                   <article key={x.title} className="glass edge card" style={{ flex: '0 0 279px', borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <Link href={href} aria-label={x.title} style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, height: 118, borderRadius: 11, overflow: 'hidden', paddingBottom: 9, background: 'var(--thumb-bg)' }}>
-                      {[img(i * 2), img(i * 2 + 1)].map((src, k) => (
-                        <Image key={k} className="tilt" src={src} alt="" width={56} height={78} sizes="56px" loading="lazy" style={{ width: 56, height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 5, transform: `rotate(${k ? 7 : -7}deg)`, boxShadow: 'var(--thumb-shadow)' }} />
+                    <Link href={href} aria-label={x.title} style={{ position: 'relative', display: 'block', height: 172, borderRadius: 11, overflow: 'hidden', background: 'var(--thumb-bg)' }}>
+                      {(x.cards ?? [i * 2, i * 2 + 1, i * 2 + 2]).slice(0, 3).map((n, k) => (
+                        <span key={k} style={{ position: 'absolute', left: '50%', top: 40, width: 100, marginLeft: -50, zIndex: k === 1 ? 2 : 1, transform: ['translate(-68px,8px) rotate(-10deg)', 'none', 'translate(68px,8px) rotate(10deg)'][k] }}>
+                          <Image className="tilt" src={img(n)} alt="" width={100} height={140} sizes="180px" quality={88} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 7, boxShadow: 'var(--thumb-shadow)' }} />
+                        </span>
                       ))}
-                      <span className="bc" style={{ position: 'absolute', left: 8, top: 8, fontSize: 12, letterSpacing: '.06em', padding: '1px 7px', borderRadius: 6, ...(isLive ? { background: 'var(--live)', color: '#fff' } : { background: 'var(--chip-bg)', color: 'var(--gold-ink)', border: '1px solid var(--gold-line3)' }) }}>
+                      <span className="bc" style={{ position: 'absolute', zIndex: 3, left: 8, top: 8, fontSize: 12, letterSpacing: '.06em', padding: '1px 7px', borderRadius: 6, ...(isLive ? { background: 'var(--live)', color: '#fff' } : { background: 'var(--chip-bg)', color: 'var(--gold-ink)', border: '1px solid var(--gold-line3)' }) }}>
                         {isLive ? 'Live now' : <Countdown at={now + x.startsInSec * 1000} initial={startsIn(now + x.startsInSec * 1000, now)} />}
                       </span>
                     </Link>

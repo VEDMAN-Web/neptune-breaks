@@ -98,7 +98,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
             <div style={{ position: 'relative', width: 0, height: 0 }}>
               {photos.map((src, j) => (
                 <div key={j} className="fanC" style={{ position: 'absolute', width: 120, left: -60, top: -84, padding: 5, borderRadius: 12, background: 'linear-gradient(150deg,#C9D6FF,#7C8CF0 30%,#F2C6FF 55%,#9EF0E4 80%,#E6ECFF)', animationDelay: `-${j * 3}s` }}>
-                  <Image src={src} alt="" width={110} height={154} sizes="110px" priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 7 }} />
+                  <Image src={src} alt="" width={110} height={154} sizes="220px" quality={88} priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 7 }} />
                 </div>
               ))}
             </div>

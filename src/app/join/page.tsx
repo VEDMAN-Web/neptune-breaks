@@ -48,7 +48,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ n
               <div className="spin" aria-hidden="true" style={{ position: 'absolute', left: -150, top: -150, width: 300, height: 300, borderRadius: '50%', background: 'conic-gradient(from 0deg, var(--glow1), transparent 30%, var(--glow5), transparent 65%, var(--glow3))', filter: 'blur(28px)' }} />
               {photos.slice(0, 3).map((src, j) => (
                 <div key={j} className="fanC" style={{ position: 'absolute', width: 130, left: -65, top: -90, padding: 5, borderRadius: 12, background: 'linear-gradient(150deg,#C9D6FF,#7C8CF0 30%,#F2C6FF 55%,#9EF0E4 80%,#E6ECFF)', animationDelay: `-${j * 3}s` }}>
-                  <Image src={src} alt="" width={120} height={168} sizes="120px" priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 7 }} />
+                  <Image src={src} alt="" width={120} height={168} sizes="220px" quality={88} priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 7 }} />
                 </div>
               ))}
             </div>

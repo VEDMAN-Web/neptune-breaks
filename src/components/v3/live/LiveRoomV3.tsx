@@ -135,7 +135,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
                     </div>
                   ) : photos.slice(0, 3).map((src, j) => (
                     <div key={j} className="fan" style={{ position: 'absolute', width: 150, left: -75, top: -105, padding: 6, borderRadius: 13, background: 'linear-gradient(150deg,#C9D6FF,#7C8CF0 30%,#F2C6FF 55%,#9EF0E4 80%,#E6ECFF)', ...FAN_POS[(j - (fan % 3) + 3) % 3] }}>
-                      <div className="shine" style={{ borderRadius: 8, overflow: 'hidden' }}><Image src={src} alt="" width={138} height={193} sizes="140px" priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover' }} /></div>
+                      <div className="shine" style={{ borderRadius: 8, overflow: 'hidden' }}><Image src={src} alt="" width={138} height={193} sizes="280px" quality={88} priority={j === 0} style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '5/7', objectFit: 'cover' }} /></div>
                     </div>
                   ))}
                 </div>
