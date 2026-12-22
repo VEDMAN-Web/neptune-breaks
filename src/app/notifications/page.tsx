@@ -1,7 +1,5 @@
 import { redirect } from 'next/navigation';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
-import { Blobs } from '@/components/Blobs';
+import { Shell } from '@/components/v3/Shell';
 import { Notices } from '@/components/account/Notices';
 import { currentUser } from '@/lib/auth';
 import { cols } from '@/lib/db';
@@ -22,14 +20,11 @@ export default async function NotificationsPage() {
   if (!u) redirect('/join?mode=signin&next=/notifications');
   const list = await (await cols()).notices.find({ userId: u._id }).sort({ createdAt: -1 }).limit(60).toArray();
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <Blobs />
-      <div className="relative mx-auto flex max-w-[760px] flex-col gap-5 px-4 pt-4 sm:px-8">
-        <SiteHeader />
+    <Shell page="notifications">
+      <div className="lg mx-auto flex max-w-[760px] flex-col gap-5 px-4 sm:px-8">
         <h1 className="text-4xl font-bold">Notifications</h1>
         <Notices items={list.map((n) => ({ id: String(n._id), kind: n.kind, title: n.title, body: n.body, href: n.href, read: !!n.readAt, when: ago(n.createdAt) }))} />
-        <SiteFooter />
       </div>
-    </div>
+    </Shell>
   );
 }

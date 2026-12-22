@@ -160,7 +160,7 @@
 @keyframes fbSlash{0%,8%{stroke-dashoffset:24}24%,100%{stroke-dashoffset:0}}
 .nb .fbStamp{transform:rotate(-8deg);animation:fbStamp 5s cubic-bezier(.34,1.5,.64,1) infinite}
 @keyframes fbStamp{0%,50%{opacity:0;transform:rotate(-8deg) scale(1.7)}60%,94%{opacity:1;transform:rotate(-8deg) scale(1)}100%{opacity:0;transform:rotate(-8deg) scale(1)}}
-.nb p,.nb .desc{text-align:justify;hyphens:auto;text-wrap:pretty}
+.nb p,.nb .desc{text-align:justify;hyphens:manual;text-wrap:pretty}
 .nb .hdrNav a{white-space:nowrap}
 .nb .hdrNav{scrollbar-width:none}
 .nb .hdrNav::-webkit-scrollbar{display:none}

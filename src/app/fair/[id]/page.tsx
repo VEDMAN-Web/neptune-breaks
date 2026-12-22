@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
-import { Blobs } from '@/components/Blobs';
+import { Shell } from '@/components/v3/Shell';
 import { cols, oid } from '@/lib/db';
 import { verifyDraw } from '@/server/auction/fair';
 
@@ -22,10 +20,8 @@ export default async function Fair({ params }: { params: Promise<{ id: string }>
     <div className="flex flex-col gap-1 border-b border-ink/5 py-3 sm:flex-row sm:gap-6"><dt className="w-44 shrink-0 text-sm font-semibold text-slate">{k}</dt><dd className="num break-all text-sm">{v}</dd></div>
   );
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <Blobs />
-      <div className="relative mx-auto flex max-w-[960px] flex-col gap-5 px-4 pt-4 sm:px-8">
-        <SiteHeader />
+    <Shell page="fair">
+      <div className="lg mx-auto flex max-w-[960px] flex-col gap-5 px-4 sm:px-8">
         <h1 className="text-4xl font-bold">Giveaway check</h1>
         <p className="text-slate">{g.prize} · {show ? <Link className="font-semibold text-violet" href={`/show/${show.slug}`}>{show.title}</Link> : null}</p>
         {check && (
@@ -49,8 +45,7 @@ export default async function Fair({ params }: { params: Promise<{ id: string }>
           </ol>
           <p className="mt-2 text-sm text-slate">Giveaway id: <span className="num">{String(g._id)}</span>. Entry is always free.</p>
         </section>
-        <SiteFooter />
       </div>
-    </div>
+    </Shell>
   );
 }

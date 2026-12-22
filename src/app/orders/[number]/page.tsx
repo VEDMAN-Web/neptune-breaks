@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
-import { Blobs } from '@/components/Blobs';
+import { Shell } from '@/components/v3/Shell';
 import { ReportProblem } from '@/components/account/ReportProblem';
 import { ReceivedButton } from '@/components/account/Actions';
 import { currentUser } from '@/lib/auth';
@@ -32,10 +30,8 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
   const reached = o.status !== 'paid' ? 0 : f === 'delivered' ? 4 : f === 'shipped' ? 3 : f === 'packed' ? 2 : 1;
 
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <Blobs />
-      <div className="relative mx-auto flex max-w-[860px] flex-col gap-5 px-4 pt-4 sm:px-8">
-        <SiteHeader />
+    <Shell page="order">
+      <div className="lg mx-auto flex max-w-[860px] flex-col gap-5 px-4 sm:px-8">
         <div>
           <Link href="/wins" className="text-sm font-semibold text-violet">← Your wins &amp; orders</Link>
           <h1 className="num mt-1 text-4xl font-bold">{o.number}</h1>
@@ -81,8 +77,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             </div>
           ) : o.status === 'paid' ? <ReportProblem number={o.number} /> : <p className="text-sm text-slate">Help opens once the order is paid.</p>}
         </section>
-        <SiteFooter />
       </div>
-    </div>
+    </Shell>
   );
 }

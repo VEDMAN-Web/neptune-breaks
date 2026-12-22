@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
-import { Blobs } from '@/components/Blobs';
+import { Shell } from '@/components/v3/Shell';
 import { ApplyForm } from '@/components/sell/ApplyForm';
 import { currentUser } from '@/lib/auth';
 import { cols } from '@/lib/db';
@@ -15,17 +13,15 @@ export default async function Sell() {
   const app = u ? await (await cols()).applications.findOne({ userId: u._id }, { sort: { createdAt: -1 } }) : null;
   const submitted = app && app.agreedAt.getTime() > 0;
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <Blobs />
-      <div className="relative mx-auto flex max-w-[960px] flex-col gap-6 px-4 pt-4 sm:px-8">
-        <SiteHeader />
+    <Shell page="sell">
+      <div className="lg mx-auto flex max-w-[960px] flex-col gap-6 px-4 sm:px-8">
         <section className="edge relative overflow-hidden rounded-[28px] border border-gold/40 text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/site/studio-2.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#060A18]/95 via-[#0B1232]/75 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#060A18]/95 via-[#0B1232]/85 to-[#0B1232]/40" />
           <div className="relative flex flex-col gap-3 p-8 sm:p-12">
             <h1 className="max-w-lg text-[clamp(36px,5vw,56px)] font-bold leading-none">Run your breaks <span className="goldtext">on Neptune.</span></h1>
-            <p className="max-w-md text-lg text-white/85">Go live, sell spots and singles, ship one box per buyer, get paid after delivery.</p>
+            <p className="max-w-md text-lg text-white/85" style={{ textAlign: 'left' }}>Go live, sell spots and singles, ship one box per buyer, get paid after delivery.</p>
           </div>
         </section>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -50,8 +46,7 @@ export default async function Sell() {
               initial={{ businessName: app?.businessName ?? '', city: app?.city ?? '', bio: app?.bio ?? '', links: app?.links ?? '', experience: app?.experience ?? '' }} />
           </>
         )}
-        <SiteFooter />
       </div>
-    </div>
+    </Shell>
   );
 }

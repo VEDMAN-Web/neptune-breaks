@@ -1,9 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
-import { Blobs } from '@/components/Blobs';
+import { Shell } from '@/components/v3/Shell';
 import { ListingTile } from '@/components/shop/ListingTile';
 import { FollowButton } from '@/components/shop/FollowButton';
 import { currentUser } from '@/lib/auth';
@@ -31,10 +29,8 @@ export default async function SellerPage({ params }: { params: Promise<{ slug: s
   ]);
   const initials = s.name.split(' ').map((w) => w[0]).join('').slice(0, 2);
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <Blobs />
-      <div className="relative mx-auto flex max-w-[1240px] flex-col gap-8 px-4 pt-4 sm:px-8">
-        <SiteHeader />
+    <Shell page="seller">
+      <div className="lg mx-auto flex max-w-[1240px] flex-col gap-8 px-4 sm:px-8">
         <section className="overflow-hidden rounded-[34px] bg-card shadow-[0_40px_90px_-56px_rgba(76,60,170,.6)]">
           <div className="relative h-44 sm:h-56">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -69,8 +65,7 @@ export default async function SellerPage({ params }: { params: Promise<{ slug: s
           <h2 className="text-2xl font-bold">Shop · {listings.length}</h2>
           {listings.length === 0 ? <p className="text-slate">No cards listed right now.</p> : <div className="grid grid-cols-2 gap-5 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">{listings.map((l) => <ListingTile key={String(l._id)} l={l} />)}</div>}
         </section>
-        <SiteFooter />
       </div>
-    </div>
+    </Shell>
   );
 }

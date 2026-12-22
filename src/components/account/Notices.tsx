@@ -26,7 +26,7 @@ export function Notices({ items }: { items: N[] }) {
       {list.map((n) => (
         <Link key={n.id} href={n.href} onClick={() => open(n.id)} className={`glass lift flex items-start gap-3 rounded-[20px] p-4 ${n.read ? 'opacity-75' : ''}`}>
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-lg font-bold" style={{ background: TINT[n.kind] ?? 'var(--nb-accent-soft)' }} aria-hidden>{ICON[n.kind] ?? '•'}</span>
-          <span className="min-w-0 flex-1"><b>{n.title}</b> <span className="text-slate">{n.body}</span><br /><span className="text-xs text-slate">{n.when}</span></span>
+          <span className="min-w-0 flex-1"><b>{n.title}</b><br /><span className="text-slate">{n.body}</span><br /><span className="text-xs text-slate">{n.when}</span></span>
           {!n.read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-live" aria-label="Unread" />}
         </Link>
       ))}

@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
-import { Blobs } from '@/components/Blobs';
+import { Shell } from '@/components/v3/Shell';
 import { CardSection } from '@/components/account/CardSection';
 import { SignOut } from '@/components/account/Actions';
 import { ListingTile } from '@/components/shop/ListingTile';
@@ -24,10 +22,8 @@ export default async function Account() {
     c.listings.find({ _id: { $in: u.watch ?? [] } }).toArray(),
   ]);
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      <Blobs />
-      <div className="relative mx-auto flex max-w-[960px] flex-col gap-5 px-4 pt-4 sm:px-8">
-        <SiteHeader />
+    <Shell page="account">
+      <div className="lg mx-auto flex max-w-[960px] flex-col gap-5 px-4 sm:px-8">
         <h1 className="text-4xl font-bold">Hi, {u.username}</h1>
         <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[22px] p-5">
           <span><b>Signed in as</b><br /><span className="text-slate">{u.email}</span></span>
@@ -63,8 +59,7 @@ export default async function Account() {
             ))}</ul>
           )}
         </section>
-        <SiteFooter />
       </div>
-    </div>
+    </Shell>
   );
 }
