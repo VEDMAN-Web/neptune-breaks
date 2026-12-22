@@ -116,7 +116,7 @@ export default async function Wins() {
       <div className="glass edge up d2" style={CARD}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16 }}><b style={{ fontSize: 16 }}>Earlier orders</b><span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{done.length} delivered</span></div>
         <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column' }}>
-          {done.length === 0 && <div style={{ padding: '12px 0', borderTop: '1px solid var(--line)', fontSize: 13, color: 'var(--muted)' }}>{orders.length || pending.length ? 'Delivered orders show here.' : <>No wins yet. <Link href="/#upnext" className="lnk">Find a show</Link></>}</div>}
+          {done.length === 0 && <div style={{ padding: '12px 0', borderTop: '1px solid var(--line)', fontSize: 13, color: 'var(--muted)' }}>{orders.length || pending.length ? 'Delivered orders show here.' : <>Your first win is one tap away. <Link href="/breaks" className="lnk">Find a show</Link></>}</div>}
           {done.map((o) => {
             const cover = shows.get(String(o.showId))?.cover;
             return (
@@ -136,7 +136,7 @@ export default async function Wins() {
     <div className="glass edge up" style={CARD}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16 }}><b style={{ fontSize: 16 }}>Sellers you follow</b><span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{follows.length} seller{follows.length === 1 ? '' : 's'}</span></div>
       <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column' }}>
-        {follows.length === 0 && <div style={{ padding: '12px 0', borderTop: '1px solid var(--line)', fontSize: 13, color: 'var(--muted)' }}>Follow a seller from their card or show page to see their next show here.</div>}
+        {follows.length === 0 && <div style={{ padding: '12px 0', borderTop: '1px solid var(--line)', fontSize: 13, color: 'var(--muted)' }}>Follow a seller and their next show lands here.</div>}
         {follows.map((f, i) => {
           const nx = nextBySeller.get(String(f._id));
           const meta = nx ? (nx.status === 'live' ? `Live now · ${nx.title}` : `Next: ${nx.title}, ${showWhen(nx.startsAt, nx.status)}`) : `No show scheduled yet · ${storeCounts.get(String(f._id)) ?? 0} singles in the store`;
@@ -157,7 +157,7 @@ export default async function Wins() {
     <div className="glass edge up" style={CARD}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16 }}><b style={{ fontSize: 16 }}>Show reminders</b><span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{reminded.length} on</span></div>
       <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column' }}>
-        {reminded.length === 0 && <div style={{ padding: '12px 0', borderTop: '1px solid var(--line)', fontSize: 13, color: 'var(--muted)' }}>Tap Remind me on any upcoming show. <Link href="/#upnext" className="lnk">See shows</Link></div>}
+        {reminded.length === 0 && <div style={{ padding: '12px 0', borderTop: '1px solid var(--line)', fontSize: 13, color: 'var(--muted)' }}>Tap Remind me on a show and we ping you when it goes live. <Link href="/breaks" className="lnk">See shows</Link></div>}
         {reminded.map((s) => (
           <div key={String(s._id)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid var(--line)' }}>
             <span style={{ width: 44, height: 48, borderRadius: 10, background: 'var(--soft2)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1, flex: 'none' }}>

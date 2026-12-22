@@ -36,7 +36,7 @@ const TRUST_ICONS = ['shield', 'box', 'list'];
 export default async function Home() {
   const c = await cols();
   const [home, site, demo, shows, listings, draw] = await Promise.all([
-    getContent('home'), getContent('site'), getContent('homeDemo'), upcomingShows(8),
+    getContent('home'), getContent('site'), getContent('homeDemo'), upcomingShows(12),
     c.listings.find({ status: 'active' }).project<{ _id: unknown; slug: string; title: string }>({ slug: 1, title: 1 }).toArray(),
     c.giveaways.findOne({}, { sort: { createdAt: -1 } }, ),
   ]);
@@ -44,9 +44,9 @@ export default async function Home() {
   // The home page is a showcase: example data animated as in the approved design. Buttons lead to the real pages.
   const live = shows.find((s) => s.status === 'live') ?? null;
   const next = live ?? shows[0] ?? null;
-  const liveHref = live ? `/live/${live.slug}` : next ? `/show/${next.slug}` : '/#upnext';
+  const liveHref = live ? `/live/${live.slug}` : next ? `/show/${next.slug}` : '/breaks';
   const img = (i: number) => demo.images[i % Math.max(1, demo.images.length)];
-  const realShow = (i: number) => shows[i] ? (shows[i].status === 'live' ? `/live/${shows[i].slug}` : `/show/${shows[i].slug}`) : liveHref;
+  const realShow = (title: string) => { const x = shows.find((y) => y.title.toLowerCase() === title.toLowerCase()); return x ? (x.status === 'live' ? `/live/${x.slug}` : `/show/${x.slug}`) : '/breaks'; };
   const findListing = (title: string) => listings.find((l) => l.title.toLowerCase() === title.toLowerCase()) ?? listings.find((l) => title.toLowerCase().includes(l.title.toLowerCase().split(' ').slice(0, 4).join(' ')));
   const singles: SingleCard[] = demo.singles.map((x) => { const l = findListing(x.title); return { id: l ? String(l._id) : null, slug: l?.slug ?? null, title: x.title, sport: x.sport, grade: x.grade, price: x.price, img: img(x.img), art: '' }; });
   const sports = home.singlesSports.filter((sp) => sp === 'All' || demo.singles.some((x) => x.sport === sp));
@@ -106,13 +106,13 @@ export default async function Home() {
         <section id="upnext" className="rv" style={{ ...W, marginTop: 56, scrollMarginTop: 80 }}>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
             <div><div style={EYEBROW}>{home.nextEyebrow}</div><h2 style={H2}>{home.nextTitle}</h2></div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Link href="/#upnext" className="lnk" style={{ fontSize: 13 }}>{home.nextLink}</Link></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Link href="/breaks" className="lnk" style={{ fontSize: 13 }}>{home.nextLink}</Link></div>
           </div>
           <div style={{ marginTop: 18 }}>
             <Carousel label="Shows">
               {demo.shows.map((x, i) => {
                 const isLive = x.startsInSec < 0;
-                const href = realShow(i);
+                const href = realShow(x.title);
                 return (
                   <article key={x.title} className="glass edge card" style={{ flex: '0 0 279px', borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <Link href={href} aria-label={x.title} style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, height: 118, borderRadius: 11, overflow: 'hidden', paddingBottom: 9, background: 'var(--thumb-bg)' }}>
@@ -258,6 +258,7 @@ export default async function Home() {
             <div style={EYEBROW}>{home.faqEyebrow}</div>
             <h2 style={H2}>{home.faqTitle}</h2>
             <p className="desc" style={{ margin: '10px 0 0', color: 'var(--muted)' }}>{home.faqHelp} <Link href="/rules" className="lnk">bidding rules</Link>.</p>
+            <p style={{ margin: '12px 0 0' }}><Link href="/how-card-breaks-work" className="lnk" style={{ fontSize: 13 }}>How card breaks work →</Link></p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {home.faqs.map((f, i) => (

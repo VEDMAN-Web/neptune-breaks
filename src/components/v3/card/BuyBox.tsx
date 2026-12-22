@@ -40,7 +40,7 @@ export function BuyBox({ listingId, inCart: initialCart, watching: initialWatch,
         </div>
       ) : <div className="glass" style={{ borderRadius: 14, padding: 14, textAlign: 'center', fontWeight: 700 }}>This card has sold.</div>}
       <button type="button" onClick={() => void watch()} aria-pressed={watching} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 38, borderRadius: 11, cursor: 'pointer', fontSize: 13, fontWeight: 600, transition: 'all .25s', ...(watching ? { background: 'rgba(var(--teal-rgb),.14)', border: '1px solid var(--teal)', color: 'var(--teal)' } : { background: 'transparent', border: '1px dashed var(--line)', color: 'var(--muted)' }) }}>
-        <Icon name="heart" size={15} /><span>{watching ? 'Watching. We will tell you if the price drops' : 'Watch this card'}</span>
+        <Icon name="heart" size={15} /><span>{watching ? 'Watching. We ping you if the price drops' : 'Watch this card'}</span>
       </button>
       {msg && <p role="status" className="pop" style={{ margin: 0, textAlign: 'center', fontSize: 13, fontWeight: 600, color: 'var(--teal)' }}>{msg}</p>}
     </>

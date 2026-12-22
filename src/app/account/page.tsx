@@ -50,7 +50,7 @@ export default async function Account() {
 
         <section className="glass rounded-[22px] p-5">
           <h2 className="mb-2 text-xl font-bold">Reminders</h2>
-          {reminded.length === 0 ? <p className="text-slate">None yet. <Link className="font-semibold text-violet" href="/#next">Find a show →</Link></p> : (
+          {reminded.length === 0 ? <p className="text-slate">None yet. <Link className="font-semibold text-violet" href="/breaks">Find a show →</Link></p> : (
             <ul className="divide-y divide-ink/5">{reminded.map((s) => (
               <li key={String(s._id)} className="flex items-center gap-3 py-2.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

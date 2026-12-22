@@ -42,6 +42,14 @@ export class Engine {
 
   constructor(private io: Server) {}
 
+  /** Set only by the demo (src/server/demo.ts): which show is the example one, and its example watcher count. */
+  demo: { showId: string; viewers: number } | null = null;
+  watching(showId: string) { return this.io.sockets.adapter.rooms.has(this.room(showId)); }
+  pushViewers(showId: string) { void this.broadcastViewers(showId); }
+  /** Asks everyone in the room to load the show again. */
+  resync(showId: string) { this.io.to(this.room(showId)).emit('resync'); }
+  nextBid(it: Item) { return minNextBid(toState(it)); }
+
   /** Runs one job at a time per show, so bids are decided in the order they arrive. */
   private serial<T>(showId: string, job: () => Promise<T>): Promise<T> {
     const prev = this.queues.get(showId) ?? Promise.resolve();
@@ -84,7 +92,7 @@ export class Engine {
     return {
       bids: recent.map((b) => ({ who: names.get(b.userId) ?? 'bidder', cents: b.amountCents, seq: b.seq })),
       serverNow: Date.now(),
-      show: show && { id: String(show._id), slug: show.slug, title: show.title, status: show.status, videoUrl: show.videoUrl, spots: show.spots, canHost: canHost(user, show) },
+      show: show && { id: String(show._id), slug: show.slug, title: show.title, status: show.status, videoUrl: show.videoUrl, spots: show.spots, canHost: canHost(user, show), demo: this.demo?.showId === String(show._id) },
       item: item ? itemView(item) : null,
       myMaxCents: item && uid && item.leaderId === uid ? item.leaderMaxCents : null,
       taken: [...takenKeys],
@@ -143,7 +151,7 @@ export class Engine {
     this.viewerTimers.set(showId, setTimeout(async () => {
       this.viewerTimers.delete(showId);
       const n = (await this.io.in(this.room(showId)).fetchSockets()).length;
-      this.io.to(this.room(showId)).emit('viewers', n);
+      this.io.to(this.room(showId)).emit('viewers', n + (this.demo?.showId === showId ? this.demo.viewers : 0));
     }, 400));
   }
 
@@ -201,6 +209,11 @@ export class Engine {
       await c.items.insertOne(it);
       this.arm(it);
       this.io.to(this.room(show._id)).emit('item', itemView(it), Date.now());
+      // Everyone who starred this team hears that it is on the block.
+      if (spot) {
+        const fans = await c.users.find({ [`stars.${showId}`]: spot.key }).project<{ _id: ObjectId }>({ _id: 1 }).toArray();
+        void notify(fans.map((f) => f._id), { kind: 'live', title: `${spot.name} is on the block`, body: `Bidding is open now in ${show.title}.`, href: `/live/${show.slug}` });
+      }
       return { ok: true, itemId: String(it._id) };
     });
   }

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { show, seller } = r;
   return pageMeta('show', `/show/${show.slug}`, {
     title: show.title,
-    description: `${show.title}, live ${fullWhen(show.startsAt)}${seller ? ` with ${seller.name}` : ''}. ${show.format === 'team' ? `${show.spots.length} named team spots, bid live in one tap.` : 'Singles auctioned live, one tap to bid.'} One charge and one box after the show.`,
+    description: `${show.format === 'team' ? `Pick your team in ${show.title}. ${show.spots.length} named teams, auctioned live` : `${show.title}, live`} ${fullWhen(show.startsAt)}${seller ? ` with ${seller.name}` : ''}. One charge, one box.`,
     image: show.cover ?? null,
   });
 }
@@ -48,7 +48,8 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
   const path = `/show/${show.slug}`;
   const prices = past.map((p) => p.finalCents).sort((a, b) => a - b);
   const priceHint = prices.length >= 8 ? `${usd(prices[Math.floor(prices.length * 0.1)], { cents: false })} and ${usd(prices[Math.floor(prices.length * 0.9)], { cents: false })}` : null;
-  const photos = (show.cover ? [show.cover] : []).concat(listings.flatMap((l) => (l.photos?.[0] ? [l.photos[0]] : []))).slice(0, 3);
+  const pics = listings.flatMap((l) => (l.photos?.[0] ? [l.photos[0]] : []));
+  const photos = pics.length ? pics : show.cover ? [show.cover] : [];
   const isTeam = show.format === 'team' && show.spots.length > 0;
   const when = fullWhen(show.startsAt);
   const stats = isTeam
@@ -57,7 +58,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
 
   return (
     <Shell active="Breaks" page="show">
-      <JsonLd data={[eventLd({ slug: show.slug, title: show.title, startsAt: show.startsAt, status: show.status, sellerName: seller?.name ?? site.name, cover: show.cover ?? null }, site), breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Breaks', path: '/#upnext' }, { name: show.title, path }])]} />
+      <JsonLd data={[eventLd({ slug: show.slug, title: show.title, startsAt: show.startsAt, status: show.status, sellerName: seller?.name ?? site.name, cover: show.cover ?? null }, site), breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Breaks', path: '/breaks' }, { name: show.title, path }])]} />
       <section style={{ ...W, paddingTop: 22 }}>
         <div className="glass edge up showHero" style={{ borderRadius: 22, overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 340px' }}>
           <div style={{ padding: '30px 32px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '24px 28px' }}>

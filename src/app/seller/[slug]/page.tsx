@@ -7,12 +7,13 @@ import { FollowButton } from '@/components/shop/FollowButton';
 import { currentUser } from '@/lib/auth';
 import { cols } from '@/lib/db';
 import { showWhen } from '@/lib/time';
+import { pageMeta } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const s = await (await cols()).sellers.findOne({ slug: (await params).slug });
-  return s ? { title: s.name, description: s.bio ?? `${s.name} on Neptune Breaks` } : {};
+  return s ? pageMeta('seller', `/seller/${s.slug}`, { title: `${s.name}: Live Breaks and Singles`, description: `${s.bio ?? s.name} See upcoming breaks and shop singles from ${s.name}, ${s.city}.`, image: s.banner ?? null }) : {};
 }
 
 export default async function SellerPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -41,7 +42,7 @@ export default async function SellerPage({ params }: { params: Promise<{ slug: s
             <span className="violet -mt-14 grid h-28 w-28 shrink-0 place-items-center rounded-[30px] border-[5px] border-card text-4xl font-bold">{initials}</span>
             <div className="min-w-0 flex-[1_1_260px] pt-3">
               <h1 className="text-[34px] font-bold">{s.name}{s.verified && <span className="ml-2 align-middle text-base text-violet" aria-label="Verified seller">✔</span>}</h1>
-              <p className="text-slate">{s.bio} · Ships from {s.city} · {sold} orders</p>
+              <p className="text-slate">{s.bio} · Ships from {s.city} · {sold.toLocaleString('en-US')} orders</p>
             </div>
             <FollowButton sellerId={String(s._id)} on={!!u?.following?.some((f) => f.equals(s._id))} followers={followers} returnTo={`/seller/${s.slug}`} />
           </div>

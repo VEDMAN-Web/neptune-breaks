@@ -52,8 +52,8 @@ async function main() {
     c.items.deleteMany({ showId: { $in: ids } }), c.bids.deleteMany({ showId: { $in: ids } }), c.chat.deleteMany({ showId: { $in: ids } }),
     c.orders.deleteMany({ showId: { $in: ids } }), c.giveaways.deleteMany({ showId: { $in: ids } }),
   ]);
-  await c.shows.deleteMany({ _id: { $in: ids } });
-  await c.listings.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
+  await c.shows.deleteMany({ $or: [{ _id: { $in: ids } }, { slug: { $in: ['prizm-hobby-break-3', 'select-football-6-boxes', 'chrome-basketball-case', 'sunday-giveaway-stream'] } }] });
+  await c.listings.deleteMany({ $or: [{ sellerId: { $in: [seller._id, coast._id] } }, { slug: { $in: Object.keys(manifest) } }] });
   await c.orders.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
   await c.payouts.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });
   await c.cases.deleteMany({ sellerId: { $in: [seller._id, coast._id] } });

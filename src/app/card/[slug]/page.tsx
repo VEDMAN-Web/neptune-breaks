@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!l || l.status === 'draft') return {};
   return pageMeta('card', `/card/${l.slug}`, {
     title: `${l.title}, ${l.grade}`,
-    description: `${l.year} ${l.set} ${l.player}, ${l.grade}, for ${usd(l.priceCents)}. ${l.status === 'active' ? 'In stock, ships tracked in one box.' : 'Sold.'}`,
+    description: `${l.year} ${l.set} ${l.player}, ${l.grade}, for ${usd(l.priceCents)}. ${l.status === 'active' ? 'See photos of the exact card. In stock, ships with tracking.' : 'Sold.'}`,
     image: l.photos?.[0] ?? null,
   });
 }
@@ -63,9 +63,9 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
 
   return (
     <Shell active="Shop" page="card">
-      <JsonLd data={[productLd(l, seller?.name ?? site.name), breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: l.sport, path: `/shop?sport=${encodeURIComponent(l.sport)}` }, { name: l.title, path: returnTo }])]} />
+      <JsonLd data={[productLd(l, seller?.name ?? site.name), breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: l.sport, path: `/shop/${l.sport.toLowerCase()}` }, { name: l.title, path: returnTo }])]} />
       <div style={{ ...W, paddingTop: 18 }}>
-        <nav aria-label="Breadcrumb" style={{ fontSize: 12, color: 'var(--muted)' }}><Link href="/">Home</Link> / <Link href="/shop">Shop</Link> / <Link href={`/shop?sport=${encodeURIComponent(l.sport)}`}>{l.sport}</Link></nav>
+        <nav aria-label="Breadcrumb" style={{ fontSize: 12, color: 'var(--muted)' }}><Link href="/">Home</Link> / <Link href="/shop">Shop</Link> / <Link href={`/shop/${l.sport.toLowerCase()}`}>{l.sport}</Link></nav>
         <div className="pgrid" style={{ marginTop: 14 }}>
           <div className="up" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
             <CardGallery photos={l.photos ?? []} alt={l.title} art={l.art} />
@@ -93,7 +93,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
             {ships && l.status === 'active' && (
               <div className="glass" style={{ borderRadius: 14, padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'center', fontSize: 12.5, borderColor: 'rgba(var(--teal-rgb),.4)' }}>
                 <span style={{ color: 'var(--teal)' }}><Icon name="box" size={18} /></span>
-                <span><b>Ships free in your show box.</b> You have an open show box with this seller, so this card goes in the same box.</span>
+                <span><b>Ships free in your show box.</b> Your box with this seller is still open, so this card rides along.</span>
               </div>
             )}
             <BuyBox listingId={String(l._id)} available={l.status === 'active'} returnTo={returnTo} inCart={!!u?.cart?.some((x) => x.listingId.equals(l._id))} watching={!!u?.watch?.some((w) => w.equals(l._id))} own={!!u?.sellerId?.equals(l.sellerId)} />

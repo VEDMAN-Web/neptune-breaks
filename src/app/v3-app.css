@@ -126,3 +126,14 @@
 .nb .lg h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 .nb .lg .glass{border-radius:20px}
 @media (max-width:420px){.nb .hdrNav{gap:15px !important;font-size:14px}}
+@media (max-width:1000px){.nb .breaksGrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width:640px){.nb .breaksGrid,.nb .guideWords{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width:640px){
+  .nb .heroBar{flex-wrap:wrap;gap:8px 14px !important}
+  .nb .heroBar>:first-child{flex:1 0 100% !important}
+  .nb .heroBar>:nth-child(2){flex:1;text-align:left !important}
+  .nb .stageCard{transform:scale(.74);top:56% !important}
+  .nb .hostLink{top:auto !important;bottom:12px}
+  .nb .guideTable{font-size:13px !important}
+  .nb .guideTable th,.nb .guideTable td{padding:11px 10px !important}
+}

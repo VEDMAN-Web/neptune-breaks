@@ -61,8 +61,15 @@ export const eventLd = (s: { slug: string; title: string; startsAt: Date; status
 export const productLd = (l: { slug: string; title: string; description: string; priceCents: number; photos: string[]; grade: string; status: string; player: string; set: string; year: number }, sellerName: string) => ({
   '@context': 'https://schema.org', '@type': 'Product', name: l.title, description: l.description || `${l.year} ${l.set} ${l.player}, ${l.grade}`,
   image: l.photos.map((p) => `${base()}${p}`), sku: l.slug, category: 'Sports trading cards',
-  offers: { '@type': 'Offer', url: `${base()}/card/${l.slug}`, priceCurrency: 'USD', price: (l.priceCents / 100).toFixed(2), itemCondition: l.grade.toLowerCase() === 'raw' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition', availability: l.status === 'active' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', seller: { '@type': 'Organization', name: sellerName } },
+  offers: { '@type': 'Offer', url: `${base()}/card/${l.slug}`, priceCurrency: 'USD', price: (l.priceCents / 100).toFixed(2), itemCondition: 'https://schema.org/UsedCondition', availability: l.status === 'active' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', seller: { '@type': 'Organization', name: sellerName } },
 });
 export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: `${base()}${it.path}` })),
+});
+export const itemListLd = (items: { name: string; path: string }[]) => ({
+  '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: `${base()}${it.path}` })),
+});
+export const articleLd = (a: { title: string; description: string; path: string; image: string }, site: Content['site']) => ({
+  '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, image: [`${base()}${a.image}`], mainEntityOfPage: `${base()}${a.path}`,
+  author: { '@type': 'Organization', name: site.name, url: base() }, publisher: { '@type': 'Organization', name: site.name, url: base(), logo: `${base()}/icon.svg` },
 });

@@ -1,15 +1,18 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { Shell } from '@/components/v3/Shell';
 import { ApplyForm } from '@/components/sell/ApplyForm';
 import { currentUser } from '@/lib/auth';
 import { cols } from '@/lib/db';
+import { getContent } from '@/lib/content';
+import { pageMeta } from '@/lib/seo';
 import { stripeEnabled } from '@/server/payments';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Sell on Neptune' };
+export async function generateMetadata(): Promise<Metadata> { return pageMeta('sell', '/sell'); }
 
 export default async function Sell() {
-  const u = await currentUser();
+  const [u, copy] = await Promise.all([currentUser(), getContent('sell')]);
   const app = u ? await (await cols()).applications.findOne({ userId: u._id }, { sort: { createdAt: -1 } }) : null;
   const submitted = app && app.agreedAt.getTime() > 0;
   return (
@@ -20,21 +23,21 @@ export default async function Sell() {
           <img src="/img/site/studio-2.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#060A18]/95 via-[#0B1232]/85 to-[#0B1232]/40" />
           <div className="relative flex flex-col gap-3 p-8 sm:p-12">
-            <h1 className="max-w-lg text-[clamp(36px,5vw,56px)] font-bold leading-none">Run your breaks <span className="goldtext">on Neptune.</span></h1>
-            <p className="max-w-md text-lg text-white/85" style={{ textAlign: 'left' }}>Go live, sell spots and singles, ship one box per buyer, get paid after delivery.</p>
+            <h1 className="max-w-lg text-[clamp(36px,5vw,56px)] font-bold leading-none">{copy.line1} <span style={{ display: 'block', color: '#F3D98B' }}>{copy.line2}</span></h1>
+            <p className="max-w-md text-lg text-white/85" style={{ textAlign: 'left' }}>{copy.text}</p>
           </div>
         </section>
         <div className="grid gap-3 sm:grid-cols-3">
-          {[['/img/site/box-aurora.webp', 'Plan a show in minutes'], ['/img/site/studio.webp', 'Host console built for breaks'], ['/img/cards/2023-aurora-jalen-calloway-psa-10-slab.webp', 'List graded singles']].map(([img, t]) => (
+          {copy.points.map(({ img, title: t, text }) => (
             <div key={t} className="glass overflow-hidden rounded-[22px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img} alt="" className="h-36 w-full bg-gradient-to-br from-violet-soft to-card object-contain p-2" loading="lazy" />
-              <p className="p-4 font-semibold">{t}</p>
+              <div className="p-4"><h2 className="text-lg font-bold">{t}</h2><p className="mt-1.5 text-sm text-slate" style={{ textAlign: 'left' }}>{text}</p></div>
             </div>
           ))}
         </div>
         {!u ? (
-          <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[24px] p-6"><p className="font-semibold">Join free first, then apply in 3 short steps.</p><Link href="/join?next=/sell" className="btn gold px-6 font-bold">Join to apply</Link></div>
+          <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[24px] p-6"><p className="font-semibold">{copy.joinText}</p><Link href="/join?next=/sell" className="btn gold px-6 font-bold">Join to apply</Link></div>
         ) : u.sellerId ? (
           <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-[24px] p-6"><p className="font-semibold">You’re a seller.</p><Link href="/studio" className="btn btn-dark px-6">Open seller studio</Link></div>
         ) : app?.status === 'pending' && submitted ? (

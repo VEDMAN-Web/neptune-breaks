@@ -5,6 +5,7 @@ import { Server } from 'socket.io';
 import { Engine, setEngine } from './src/server/engine';
 import { setIo } from './src/server/notify';
 import { runJobs } from './src/server/jobs';
+import { startDemo } from './src/server/demo';
 import { SESSION_COOKIE, userFromToken } from './src/lib/session';
 
 /**
@@ -31,6 +32,7 @@ setIo(io);
 const engine = new Engine(io);
 setEngine(engine);
 await engine.restore();
+void startDemo(engine).catch((e) => console.error('demo', e));
 
 io.on('connection', (socket) => {
   const token = cookieValue(socket.handshake.headers.cookie, SESSION_COOKIE);

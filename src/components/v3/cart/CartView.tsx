@@ -64,8 +64,8 @@ export function CartView({ groups, totalCents, count, card, recs, liveWins }: { 
       {head}
       <div className="glass edge pop" style={{ marginTop: 22, borderRadius: 18, padding: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
         <span style={{ width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(var(--teal-rgb),.14)', color: 'var(--teal)' }}><Icon name="check" size={30} stroke={2.6} /></span>
-        <h2 className="bc" style={{ margin: 0, fontSize: 28 }}>Paid. Thank you!</h2>
-        <p style={{ margin: 0, color: 'var(--muted)' }}>Order {done.join(', ')}. We will email you when it ships.</p>
+        <h2 className="bc" style={{ margin: 0, fontSize: 28 }}>Paid. It is yours.</h2>
+        <p style={{ margin: 0, color: 'var(--muted)' }}>Order {done.join(', ')}. We email you tracking the day it ships.</p>
         <div style={{ display: 'flex', gap: 8 }}>
           <Link href={`/orders/${done[0]}`} className="btn gold" style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 18px', borderRadius: 11, fontWeight: 700, color: '#0A1030' }}>Track order</Link>
           <Link href="/shop" className="btn" style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 18px', borderRadius: 11, fontWeight: 600, border: '1px solid var(--line)', background: 'var(--glass-bg)', color: 'var(--ink)' }}>Keep shopping</Link>
@@ -80,7 +80,7 @@ export function CartView({ groups, totalCents, count, card, recs, liveWins }: { 
       <div className="cartGrid" style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px', gap: 24, alignItems: 'start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
           {groups.length === 0 && (
-            <div className="glass edge pop" style={{ borderRadius: 18, padding: 26, textAlign: 'center', color: 'var(--muted)' }}>Your cart is empty. <Link href="/shop" className="lnk">Shop singles</Link></div>
+            <div className="glass edge pop" style={{ borderRadius: 18, padding: 26, textAlign: 'center', color: 'var(--muted)' }}>Nothing in the cart yet. <Link href="/shop" className="lnk">Find a card</Link></div>
           )}
           {groups.map((g) => (
             <div key={g.sellerId} className="glass edge" style={{ borderRadius: 18, padding: '0 20px 4px' }}>

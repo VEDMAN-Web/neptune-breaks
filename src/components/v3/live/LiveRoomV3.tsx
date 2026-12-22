@@ -78,7 +78,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
   const jump = nextCents + Math.max(500, Math.round(nextCents * 0.1 / 100) * 100);
   const needCard = !!pending && pending.event === 'bid';
   const status = live
-    ? (live.leaderName ? (leading ? 'You have the high bid' : `High bid by @${live.leaderName}`) : 'No bids yet. Be the first.') + (leading && snap.myMaxCents ? ` · your max ${dollars(snap.myMaxCents)}` : '')
+    ? (live.leaderName ? (leading ? 'You have the high bid' : `High bid by @${live.leaderName}`) : 'No bids yet. Open it.') + (leading && snap.myMaxCents ? ` · your max ${dollars(snap.myMaxCents)}` : '')
     : item ? `${item.name} ${item.status === 'sold' ? `sold for ${dollars(item.finalCents)}${item.leaderName ? ` to ${item.leaderId === me?.id ? 'you' : '@' + item.leaderName}` : ''}` : 'did not sell'}` : 'Waiting for the next spot';
 
   const placeBid = (cents: number) => live && act('bid', { itemId: live.id, kind: 'bid', amountCents: cents });
@@ -110,11 +110,11 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
                 return <div key={s.key} className={onBlock ? 'block now' : isMine ? 'gold' : taken ? 'sold' : ''} style={st} title={`${s.name}${taken ? ', sold' : ''}`}><span className="bc" style={{ fontSize: 12.5 }}>{s.key}</span></div>;
               })}
             </div>
-            <div className="desc" style={{ marginTop: 10, fontSize: 11.5, color: 'var(--muted)' }}>Win a team, get every card for that team from the box.</div>
+            <div className="desc" style={{ marginTop: 10, fontSize: 11.5, color: 'var(--muted)' }}>Win a team and every card pulled for it is yours.</div>
             <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--line)' }}>
               <b style={{ fontSize: 12.5 }}>Your spots</b>
               <div style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {mine.length === 0 && <span style={{ fontSize: 12, color: 'var(--muted)' }}>None yet</span>}
+                {mine.length === 0 && <span style={{ fontSize: 12, color: 'var(--muted)' }}>Win one and it shows here</span>}
                 {mine.map((m, i) => <span key={i} className="gold bc" style={{ padding: '2px 8px', borderRadius: 6, color: '#0A1030', fontSize: 12.5 }}>{m.spotKey ?? m.name} · {dollars(m.cents)}</span>)}
               </div>
             </div>
@@ -126,7 +126,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
             {!videoOn && (
               <>
                 <div aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '-10%', width: 340, height: '120%', transform: 'translateX(-50%)', clipPath: 'polygon(40% 0,60% 0,100% 100%,0 100%)', background: 'linear-gradient(180deg,rgba(158,240,228,.2),transparent 70%)' }} />
-                <div style={{ position: 'absolute', left: '50%', top: '48%', width: 0, height: 0 }}>
+                <div className="stageCard" style={{ position: 'absolute', left: '50%', top: '48%', width: 0, height: 0 }}>
                   {spot ? (
                     <div className="pop" style={{ position: 'absolute', width: 150, left: -75, top: -105, aspectRatio: '5/7', borderRadius: 13, padding: 6, background: 'linear-gradient(150deg,#C9D6FF,#7C8CF0 30%,#F2C6FF 55%,#9EF0E4 80%,#E6ECFF)', boxShadow: 'var(--cardglow)' }} key={spot.key}>
                       <div style={{ width: '100%', height: '100%', borderRadius: 8, display: 'grid', placeItems: 'center', textAlign: 'center', color: '#fff', background: `linear-gradient(160deg,${spot.color},#16173A)` }}>
@@ -146,9 +146,10 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
               {show.status === 'live' && <span className="bc ring" style={{ background: 'var(--live)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 13, letterSpacing: '.08em' }}>Live</span>}
               <span style={{ background: 'rgba(6,10,24,.6)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 12 }}>{show.title}</span>
               <span style={{ background: 'rgba(6,10,24,.6)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 12, display: 'flex', alignItems: 'center', gap: 5 }}><Icon name="eye" size={13} />{viewers.toLocaleString('en-US')}</span>
+              {show.demo && <span style={{ background: 'rgba(6,10,24,.6)', color: '#F3D98B', padding: '2px 9px', borderRadius: 6, fontSize: 12 }} title="Practice bidders, no real money">Demo show</span>}
               {!connected && <span style={{ background: 'rgba(6,10,24,.6)', color: '#FFA25E', padding: '2px 9px', borderRadius: 6, fontSize: 12 }} role="status">Reconnecting…</span>}
             </div>
-            {show.canHost && <Link href={`/host/${slug}`} style={{ position: 'absolute', right: 12, top: 12, zIndex: 3, background: 'rgba(6,10,24,.6)', color: '#fff', padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600 }}>Host console</Link>}
+            {show.canHost && <Link href={`/host/${slug}`} className="hostLink" style={{ position: 'absolute', right: 12, top: 12, zIndex: 3, background: 'rgba(6,10,24,.6)', color: '#fff', padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600 }}>Host console</Link>}
             {videoSetUp && !videoOn && show.status === 'live' && <span style={{ position: 'absolute', left: 12, top: 44, zIndex: 3, background: 'rgba(6,10,24,.6)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 12 }}>Waiting for the host&apos;s camera</span>}
             {toast && (
               <div key={toast.at} className="slideIn" role={toast.kind === 'error' || toast.kind === 'outbid' ? 'alert' : 'status'} style={{ position: 'absolute', zIndex: 3, left: 12, bottom: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: 'rgba(6,10,24,.78)', color: '#fff', fontSize: 12.5, border: `1px solid ${toast.kind === 'error' || toast.kind === 'outbid' ? 'rgba(255,59,92,.6)' : 'rgba(232,199,102,.4)'}` }}>
@@ -194,12 +195,12 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
                 <label htmlFor="maxbid" style={{ fontSize: 12.5, color: 'var(--muted)' }}>We bid for you up to $</label>
                 <input id="maxbid" className="field" inputMode="decimal" required value={maxValue} onChange={(e) => setMaxValue(e.target.value.replace(/[^\d.]/g, ''))} placeholder={String(Math.round((nextCents / 100) * 2))} style={{ width: 120 }} autoFocus />
                 <button className="btn gold" disabled={busy} style={{ ...BTN, height: 40, fontWeight: 700, border: 0, color: '#0A1030' }}>Save max bid</button>
-                <span style={{ fontSize: 12, color: 'var(--muted)' }}>Hidden from others. Charged only if you win.</span>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>Nobody sees it, the seller included. You pay only if you win.</span>
               </form>
             )}
             {Date.now() - extendedAt < 1500 && <p className="pop" style={{ gridColumn: '1 / -1', margin: 0, textAlign: 'center', fontSize: 12, fontWeight: 600, color: 'var(--warn)' }}>Late bid · clock reset</p>}
             <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 11.5, color: 'var(--muted)' }}>
-              <span>Every bid is decided in the order it arrives. Late bids add time.</span>
+              <span>Bids are decided in the order they arrive. Late bids add time.</span>
               <span>{me?.hasCard ? `${me.card} · charged once after the show` : 'Charged once after the show · 18+'}</span>
             </div>
           </div>
@@ -213,7 +214,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
           {ctab === 0 && <Chat snap={snap} onSend={(text) => act('chat', { showId, text })} onReport={(chatId) => act('chat:report', { chatId })} />}
           {ctab === 1 && (
             <div style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px' }}>
-              {bids.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Bids on this spot show here.</span>}
+              {bids.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Every bid on this spot lands here as it happens.</span>}
               {bids.map((b, i) => (
                 <div key={b.key} className={i === 0 ? 'slideIn' : ''} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 9, fontSize: 12.5, ...(i === 0 ? { background: 'var(--soft2)', border: '1px solid var(--gold-line2)' } : { border: '1px solid transparent' }) }}>
                   <span style={{ width: 22, height: 22, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#0A1030', background: DOTS[i % DOTS.length], flex: 'none' }}>{b.who.slice(0, 1).toUpperCase()}</span>
@@ -225,7 +226,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
           )}
           {ctab === 2 && (
             <div style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column', padding: '8px 14px' }}>
-              {snap.sold.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)', paddingTop: 4 }}>Nothing sold yet in this show.</span>}
+              {snap.sold.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)', paddingTop: 4 }}>Sold spots and prices land here.</span>}
               {snap.sold.map((s, i) => (
                 <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '7px 0', borderBottom: '1px solid var(--line)', fontSize: 12.5 }}>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name} · <span style={{ color: s.mine ? 'var(--gold-ink)' : 'var(--muted)', fontWeight: s.mine ? 700 : 400 }}>{s.mine ? 'you' : `@${s.buyer}`}</span></span>
@@ -258,7 +259,7 @@ function Chat({ snap, onSend, onReport }: { snap: Snapshot; onSend: (t: string) 
   return (
     <>
       <div ref={list} aria-live="polite" style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 14px' }}>
-        {snap.chat.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Say hi to the host.</span>}
+        {snap.chat.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Say hi. The host reads chat between packs.</span>}
         {snap.chat.map((m, i) => (
           <div key={m.id ?? i} className="chatLine" style={{ display: 'flex', gap: 8, fontSize: 12.5, alignItems: 'flex-start' }}>
             <span style={{ width: 22, height: 22, flex: 'none', borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#0A1030', background: m.host ? '#E8C766' : DOTS[(m.name.length + i) % DOTS.length] }}>{m.name.slice(0, 1).toUpperCase()}</span>

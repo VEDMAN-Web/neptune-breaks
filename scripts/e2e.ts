@@ -75,7 +75,7 @@ class Person {
 
 async function main() {
   const shows = await (await fetch(BASE + '/')).text();
-  check(/Live (&amp;|&) up next|>Up next</.test(shows), 'home page renders the show rail');
+  check(shows.includes("id=\"upnext\""), 'home page renders the show rail');
 
   const host = new Person(HOST);
   await host.signIn();
@@ -180,8 +180,8 @@ async function main() {
   check(okRetry.json?.ok, 'after changing card, Cat pays');
 
   // ---- Phase 2: shop, cart, shipping with the show box, notifications, follow, watch, problem report ----
-  const shop = await ann.page('/shop?sport=Football');
-  check(shop.html.includes('Shop graded singles') && /(\/|%2F)img(\/|%2F)cards(\/|%2F)/.test(shop.html), 'shop lists cards with pictures');
+  const shop = await ann.page('/shop/football');
+  check(shop.html.includes('Football cards') && /(\/|%2F)img(\/|%2F)cards(\/|%2F)/.test(shop.html), 'shop lists cards with pictures');
   const search = await ann.page('/shop?q=Calloway');
   check(search.html.includes('Jalen Calloway'), 'search finds a player');
   const neptune = await c.sellers.findOne({ slug: 'neptune-breaks' });

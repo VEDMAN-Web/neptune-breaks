@@ -21,7 +21,7 @@ Restart=always
 WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload && systemctl enable --now neptune-mongo
-printf 'MONGODB_URI=mongodb://127.0.0.1:27021\nMONGODB_DB=neptune\nPORT=%s\nPUBLIC_URL=https://%s\nSHOW_TEST_CODES=1\n' $PORT $DOMAIN > .env
+printf 'MONGODB_URI=mongodb://127.0.0.1:27021\nMONGODB_DB=neptune\nPORT=%s\nPUBLIC_URL=https://%s\nSHOW_TEST_CODES=1\nDEMO=1\nSITE_URL=https://%s\n' $PORT $DOMAIN $DOMAIN > .env
 npm ci --no-audit --no-fund
 # Build beside the running copy, then swap, so visitors never hit a half-built site.
 rm -rf .next-build && NEXT_DIST=.next-build npm run build

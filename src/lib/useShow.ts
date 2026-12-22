@@ -29,6 +29,7 @@ export function useShow(showId: string) {
     s.on('connect', () => { setConnected(true); rejoin(); });
     s.on('disconnect', () => setConnected(false));
     s.on('viewers', setViewers);
+    s.on('resync', rejoin);
     s.on('item', (item: ItemView, serverNow: number) => {
       skew.current = serverNow - Date.now();
       setSnap((p) => {

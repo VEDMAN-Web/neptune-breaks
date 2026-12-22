@@ -51,7 +51,7 @@ export function HeroDemo({ images, title, teams, bidders, href }: { images: stri
           <span className="bc ring" style={{ background: 'var(--live)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 13, letterSpacing: '.08em' }}>Live</span>
           <span className="glass" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 9px', borderRadius: 6, fontSize: 12 }}><Icon name="eye" size={13} /><span className="num" suppressHydrationWarning>{live.toLocaleString('en-US')}</span> watching</span>
         </div>
-        <span className="glass" style={{ padding: '2px 9px', borderRadius: 6, fontSize: 12 }}>{title}</span>
+        <span className="glass hideSm" style={{ padding: '2px 9px', borderRadius: 6, fontSize: 12 }}>{title}</span>
       </div>
       <div style={{ position: 'relative', zIndex: 2, flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 12 }}>
         <div className="stage" style={{ position: 'relative' }}>
@@ -89,7 +89,7 @@ export function HeroDemo({ images, title, teams, bidders, href }: { images: stri
           ))}
         </div>
       </div>
-      <div className="glass" style={{ position: 'relative', zIndex: 2, padding: '12px 14px', borderRadius: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div className="glass heroBar" style={{ position: 'relative', zIndex: 2, padding: '12px 14px', borderRadius: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 10.5, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--muted)' }}>Now selling · spot {14 + (round % 16)} of 30</div>
           <div style={{ fontWeight: 700, fontSize: 14 }}>{teams[round % Math.max(1, teams.length)]}, team spot</div>

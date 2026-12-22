@@ -78,7 +78,7 @@ export function ShowTabs({ showId, teams, initial, boxNote, boxStats, rules, pri
         <div role="tabpanel">
           {tab === 0 && (teams.length ? (
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}><b style={{ fontSize: 15 }}>Pick your team</b><span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Star teams to get a ping when they come up</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, flexWrap: 'wrap' }}><b style={{ fontSize: 15 }}>Pick your team</b><span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Star your teams and we ping you the moment they hit the block</span></div>
               <div className="rvs in teamGrid" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 10 }}>
                 {teams.map((t) => {
                   const on = stars.includes(t.key);
@@ -94,7 +94,7 @@ export function ShowTabs({ showId, teams, initial, boxNote, boxStats, rules, pri
                 })}
               </div>
             </div>
-          ) : <div className="glass pop" style={{ borderRadius: 16, padding: 18, color: 'var(--muted)' }}>This is a singles show. Each card is auctioned on its own, live.</div>)}
+          ) : <div className="glass pop" style={{ borderRadius: 16, padding: 18, color: 'var(--muted)' }}>This is a singles show. Cards are auctioned live, one at a time.</div>)}
           {tab === 1 && (
             <div className="glass pop" style={{ borderRadius: 16, padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="boxStats" style={{ display: 'grid', gridTemplateColumns: `repeat(${boxStats.length},1fr)`, gap: 14 }}>
@@ -117,9 +117,9 @@ export function ShowTabs({ showId, teams, initial, boxNote, boxStats, rules, pri
               <span className="bc" style={{ width: 26, height: 26, borderRadius: 7, display: 'grid', placeItems: 'center', color: '#fff', fontSize: 11, background: t.color }}>{t.key}</span>{t.name}
             </div>
           ))}
-          {starred.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{teams.length ? 'Star a team to follow it.' : 'You will see the cards as they go up.'}</span>}
+          {starred.length === 0 && <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{teams.length ? 'Star a team and we ping you when it is on the block.' : 'You will see the cards as they go up.'}</span>}
           <div style={{ height: 1, background: 'var(--line)' }} />
-          <span className="desc" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{priceHint ? <>Spots usually sell between <b style={{ color: 'var(--ink)' }}>{priceHint}</b>. </> : null}You only pay for what you win.</span>
+          <span className="desc" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{priceHint ? <>Spots usually sell between <b style={{ color: 'var(--ink)' }}>{priceHint}</b>. </> : null}You pay only for the teams you win.</span>
           <Link href={liveHref} className="btn gold" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontWeight: 700, fontSize: 13.5, borderRadius: 11, padding: '0 16px', height: 40, whiteSpace: 'nowrap', color: '#0A1030' }}>Open the live room</Link>
         </aside>
       </div>

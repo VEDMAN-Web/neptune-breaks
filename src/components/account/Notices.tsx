@@ -20,7 +20,7 @@ export function Notices({ items }: { items: N[] }) {
         <div className="glass flex flex-col items-center gap-2 rounded-[24px] p-10 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/site/box-nova.webp" alt="" className="w-32" />
-          <p className="font-semibold">Nothing yet</p><p className="text-sm text-slate">Set a reminder on a show and we’ll ping you when it goes live.</p>
+          <p className="font-semibold">Nothing yet</p><p className="text-sm text-slate">Set a reminder on a show, or star a team, and we’ll ping you when it’s time.</p>
         </div>
       )}
       {list.map((n) => (
