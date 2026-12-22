@@ -24,7 +24,7 @@ function useNow(on: boolean, skew: number) {
 }
 
 /** The stage on the right of the home hero. Live data when a show is on air, otherwise the next show. */
-export function HeroPlayer({ show, photos, recent }: { show: HeroShow; photos: string[]; recent: RecentSale[] }) {
+export function HeroPlayer({ show, photos, recent, upcoming = [] }: { show: HeroShow; photos: string[]; recent: RecentSale[]; upcoming?: { title: string; when: string; href: string }[] }) {
   const live = useLive();
   const isLive = live.live && !!live.item;
   const now = useNow(true, live.skew);
@@ -39,7 +39,7 @@ export function HeroPlayer({ show, photos, recent }: { show: HeroShow; photos: s
   const top = feed[0];
   const until = show ? Math.max(0, Math.floor((show.startsAt - now) / 1000)) : 0;
   const pad = (n: number) => String(n).padStart(2, '0');
-  const countdown = until >= 86400 ? `${Math.floor(until / 86400)}d ${Math.floor((until % 86400) / 3600)}h` : `${pad(Math.floor(until / 3600))}:${pad(Math.floor((until % 3600) / 60))}:${pad(until % 60)}`;
+  const countdown = until === 0 ? 'Starting soon' : until >= 86400 ? `${Math.floor(until / 86400)}d ${Math.floor((until % 86400) / 3600)}h` : `${pad(Math.floor(until / 3600))}:${pad(Math.floor((until % 3600) / 60))}:${pad(until % 60)}`;
   const href = show ? (isLive ? `/live/${show.slug}` : `/show/${show.slug}`) : '/shop';
 
   return (
@@ -89,10 +89,16 @@ export function HeroPlayer({ show, photos, recent }: { show: HeroShow; photos: s
         </div>
         <div className="glass hideSm" aria-label={isLive ? 'Latest bids' : 'Recent sales'} style={{ width: 176, borderRadius: 14, padding: 10, display: 'flex', flexDirection: 'column', gap: 6, overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 2px 5px', borderBottom: '1px solid var(--line)' }}>
-            <span className="bc" style={{ fontSize: 12, letterSpacing: '.1em', color: 'var(--muted)' }}>{isLive ? 'Latest bids' : 'Recent sales'}</span>
+            <span className="bc" style={{ fontSize: 12, letterSpacing: '.1em', color: 'var(--muted)' }}>{isLive ? 'Latest bids' : feed.length ? 'Recent sales' : 'Coming up'}</span>
             {isLive && <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--muted)' }}><span className="dot" style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--live)' }} />Live</span>}
           </div>
-          {feed.length === 0 && <span style={{ fontSize: 12, color: 'var(--muted)', padding: '6px 2px' }}>{isLive ? 'Waiting for the first bid' : 'Sales show here'}</span>}
+          {feed.length === 0 && isLive && <span style={{ fontSize: 12, color: 'var(--muted)', padding: '6px 2px' }}>Waiting for the first bid</span>}
+          {feed.length === 0 && !isLive && upcoming.slice(0, 4).map((u, j) => (
+            <Link key={u.href} href={u.href} className={j === 0 ? 'slideIn' : ''} style={{ display: 'flex', flexDirection: 'column', gap: 1, padding: '6px 8px', borderRadius: 9, fontSize: 12, ...(j === 0 ? { background: 'var(--soft2)', border: '1px solid var(--gold-line2)' } : { border: '1px solid transparent' }) }}>
+              <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.title}</b>
+              <span className="bc" style={{ color: 'var(--teal)', fontSize: 12, letterSpacing: '.04em' }}>{u.when}</span>
+            </Link>
+          ))}
           {feed.map((f, j) => (
             <div key={f.key} className={j === 0 ? 'slideIn' : ''} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 9, fontSize: 12, ...(j === 0 ? { background: 'var(--soft2)', border: '1px solid var(--gold-line2)' } : { border: '1px solid transparent', opacity: 1 - j * 0.12 }) }}>
               <span style={{ width: 20, height: 20, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#0A1030', background: DOTS[j % DOTS.length], flex: 'none' }}>{f.who.slice(0, 1).toUpperCase()}</span>

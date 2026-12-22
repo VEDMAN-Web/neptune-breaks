@@ -120,7 +120,7 @@ export default async function Home() {
               ))}
             </div>
           </div>
-          <HeroPlayer show={heroDoc ? { slug: heroDoc.slug, title: heroDoc.title, startsAt: heroDoc.startsAt.getTime(), spots: heroDoc.spots.map((s) => ({ key: s.key, name: s.name })) } : null} photos={heroPhotos} recent={recent} />
+          <HeroPlayer show={heroDoc ? { slug: heroDoc.slug, title: heroDoc.title, startsAt: heroDoc.startsAt.getTime(), spots: heroDoc.spots.map((s) => ({ key: s.key, name: s.name })) } : null} photos={heroPhotos} recent={recent} upcoming={shows.map((s) => ({ title: s.title, when: showWhen(s.startsAt, s.status), href: s.status === 'live' ? `/live/${s.slug}` : `/show/${s.slug}` }))} />
         </section>
 
         {/* Sold ticker */}
