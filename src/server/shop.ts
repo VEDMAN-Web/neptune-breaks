@@ -21,6 +21,19 @@ async function showBox(buyerId: ObjectId, sellerId: ObjectId): Promise<{ orderId
   return null;
 }
 
+/** Sellers the buyer has an open show box with, so their store cards ship free in it. */
+export async function boxSellers(buyerId: ObjectId): Promise<ObjectId[]> {
+  const c = await cols();
+  const [orders, liveWins] = await Promise.all([
+    c.orders.find({ buyerId, kind: 'show', status: { $in: ['paid', 'payment_failed'] }, fulfilment: 'unfulfilled' }).project<{ sellerId: ObjectId }>({ sellerId: 1 }).toArray(),
+    c.items.find({ winnerId: buyerId, orderId: null }).project<{ showId: ObjectId }>({ showId: 1 }).toArray(),
+  ]);
+  const live = liveWins.length ? await c.shows.find({ _id: { $in: liveWins.map((w) => w.showId) }, status: 'live' }).project<{ sellerId: ObjectId }>({ sellerId: 1 }).toArray() : [];
+  const ids = new Map<string, ObjectId>();
+  for (const x of [...orders, ...live]) ids.set(String(x.sellerId), x.sellerId);
+  return [...ids.values()];
+}
+
 export type CartGroup = {
   sellerId: string; sellerName: string;
   lines: Array<{ listingId: string; slug: string; title: string; grade: string; priceCents: number; art: string; photo: string | null; available: boolean }>;
