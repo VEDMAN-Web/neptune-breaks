@@ -35,6 +35,11 @@ export const CONTENT_DEFAULTS = {
     returnsShort: '14 days if not as shown',
     cardTrust: ['Stripe checkout', 'Tracked shipping', 'Card slab sealed'],
     shopTitle: 'Shop graded singles',
+    showRules: [
+      'Each team spot is auctioned live. Highest bid wins. Late bids add 5 seconds.',
+      "Every card from your team's packs is yours. Base, inserts and hits.",
+      'You are charged once when the show ends. All wins ship in one box.',
+    ],
     contactEmail: 'help@neptunebreaks.com',
   },
   home: {
