@@ -181,7 +181,7 @@ async function main() {
 
   // ---- Phase 2: shop, cart, shipping with the show box, notifications, follow, watch, problem report ----
   const shop = await ann.page('/shop?sport=Football');
-  check(shop.html.includes('Shop graded cards') && shop.html.includes('/img/cards/'), 'shop lists cards with pictures');
+  check(shop.html.includes('Shop graded singles') && /(\/|%2F)img(\/|%2F)cards(\/|%2F)/.test(shop.html), 'shop lists cards with pictures');
   const search = await ann.page('/shop?q=Calloway');
   check(search.html.includes('Jalen Calloway'), 'search finds a player');
   const neptune = await c.sellers.findOne({ slug: 'neptune-breaks' });
