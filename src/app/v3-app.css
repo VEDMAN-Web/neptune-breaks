@@ -260,3 +260,4 @@
   .nb .maxForm > input { flex: 1; width: auto !important; min-width: 0; height: 48px; }
   .nb .maxForm > button { height: 48px !important; }
 }
+@media (max-width: 760px) { .nb .hoverOnly { display: none !important; } }
