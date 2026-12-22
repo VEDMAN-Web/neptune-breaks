@@ -5,7 +5,7 @@ import { Carousel } from '../Carousel';
 import { CardTile } from '../CardTile';
 import { EYEBROW, H2 } from '../ui';
 
-export type SingleCard = { id: string; slug: string; title: string; sport: string; grade: string; price: string; img: string | null; art: string };
+export type SingleCard = { id: string | null; slug: string | null; title: string; sport: string; grade: string; price: string; img: string | null; art: string };
 
 /** "Fresh singles": sport chips filter a sliding row of cards with quick add-to-cart and save. */
 export function Singles({ cards, sports, eyebrow, title, linkLabel, total }: { cards: SingleCard[]; sports: string[]; eyebrow: string; title: string; linkLabel: string; total: number }) {
@@ -24,7 +24,7 @@ export function Singles({ cards, sports, eyebrow, title, linkLabel, total }: { c
       <div style={{ marginTop: 18 }}>
         <Carousel label="Singles" inline padding="8px 4px 14px" resetKey={sport}
           footer={<Link href="/shop" className="lnk" style={{ marginTop: 16, fontSize: 13 }}>{linkLabel.replace('{n}', String(total))} →</Link>}>
-          {(shown.length ? shown : cards).map((c, i) => <CardTile key={c.id} {...c} i={i} width={181} />)}
+          {(shown.length ? shown : cards).map((c, i) => <CardTile key={c.title + i} {...c} i={i} width={181} />)}
         </Carousel>
       </div>
     </>

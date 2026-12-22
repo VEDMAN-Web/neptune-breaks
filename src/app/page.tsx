@@ -1,22 +1,17 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cols } from '@/lib/db';
-import { currentUser } from '@/lib/auth';
 import { upcomingShows } from '@/lib/queries';
 import { getContent } from '@/lib/content';
-import { usd } from '@/lib/money';
-import { showWhen } from '@/lib/time';
 import { pageMeta, JsonLd, orgLd, siteLd, faqLd, eventLd } from '@/lib/seo';
 import { Shell } from '@/components/v3/Shell';
 import { Icon } from '@/components/v3/Icon';
 import { Carousel } from '@/components/v3/Carousel';
 import { Countdown } from '@/components/v3/Countdown';
 import { startsIn } from '@/components/v3/countdownText';
-import { Remind } from '@/components/v3/Remind';
 import { LiveProvider, type LiveState } from '@/components/v3/live/LiveContext';
-import { HeroPlayer, type RecentSale } from '@/components/v3/home/HeroPlayer';
-import { Stats } from '@/components/v3/home/Stats';
-import { SpotBoard, type BoardSpot } from '@/components/v3/home/SpotBoard';
+import { HeroDemo, StatsDemo, BoardDemo } from '@/components/v3/home/Demo';
+import { DemoRemind } from '@/components/v3/home/DemoRemind';
 import { Singles, type SingleCard } from '@/components/v3/home/Singles';
 import { HashType, Receipt } from '@/components/v3/home/FairBits';
 import { W, EYEBROW, H2, GOLD_BTN } from '@/components/v3/ui';
@@ -30,7 +25,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const AV = ['#E8C766', '#34D8C8', '#B9A6FF', '#FFB3C7', '#9EF0E4'];
-const KIND: Record<string, string> = { team: 'Team break', singles: 'Singles auction' };
 const STEP_ICONS = [
   <path key="0" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   <path key="1" d="M13 2L4 14h7l-1 8 9-12h-7z" />,
@@ -38,54 +32,26 @@ const STEP_ICONS = [
   <><path key="3a" d="M21 8l-9-5-9 5 9 5 9-5z" /><path key="3b" d="M3 8v8l9 5 9-5V8" /><path key="3c" d="M12 13v8" /></>,
 ];
 const TRUST_ICONS = ['shield', 'box', 'list'];
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'NB';
 
 export default async function Home() {
   const c = await cols();
-  const [home, site, shows, user, listings, singlesTotal, sold, draw] = await Promise.all([
-    getContent('home'), getContent('site'), upcomingShows(8), currentUser(),
-    c.listings.find({ status: 'active' }).sort({ createdAt: -1 }).limit(16).toArray(),
-    c.listings.countDocuments({ status: 'active' }),
-    c.items.find({ status: 'sold', finalCents: { $ne: null } }).sort({ createdAt: -1 }).limit(12).toArray(),
-    c.giveaways.findOne({}, { sort: { createdAt: -1 } }),
+  const [home, site, demo, shows, listings, draw] = await Promise.all([
+    getContent('home'), getContent('site'), getContent('homeDemo'), upcomingShows(8),
+    c.listings.find({ status: 'active' }).project<{ _id: unknown; slug: string; title: string }>({ slug: 1, title: 1 }).toArray(),
+    c.giveaways.findOne({}, { sort: { createdAt: -1 } }, ),
   ]);
   const now = Date.now();
+  // The home page is a showcase: example data animated as in the approved design. Buttons lead to the real pages.
   const live = shows.find((s) => s.status === 'live') ?? null;
   const next = live ?? shows[0] ?? null;
-  const reminders = new Set((user?.reminders ?? []).map(String));
-
-  // The show on the hero stage and the spot board: the live team break, or else the next one.
-  const heroDoc = next ? await c.shows.findOne({ slug: next.slug }) : null;
-  const boardCard = shows.find((s) => s.status === 'live' && s.format === 'team') ?? shows.find((s) => s.format === 'team') ?? null;
-  const boardDoc = boardCard ? (boardCard.slug === heroDoc?.slug ? heroDoc : await c.shows.findOne({ slug: boardCard.slug })) : null;
-  const [boardItems, onBlock] = await Promise.all([
-    boardDoc ? c.items.find({ showId: boardDoc._id, spotKey: { $ne: null } }).toArray() : [],
-    live && heroDoc ? c.items.find({ showId: heroDoc._id }).sort({ createdAt: -1 }).limit(1).next() : null,
-  ]);
-  const bySpot = new Map(boardItems.map((i) => [i.spotKey, i]));
-  const board: BoardSpot[] = (boardDoc?.spots ?? []).map((sp) => {
-    const it = bySpot.get(sp.key);
-    return { key: sp.key, name: sp.name, state: it?.status === 'sold' ? 'sold' : it?.status === 'live' ? 'now' : 'open', cents: it?.finalCents ?? it?.currentCents ?? null };
-  });
-
-  const photos = listings.flatMap((l) => (l.photos?.[0] ? [l.photos[0]] : []));
-  const heroPhotos = (heroDoc?.cover ? [heroDoc.cover] : []).concat(photos).slice(0, 3);
-  const recent: RecentSale[] = sold.slice(0, 5).map((s) => ({ name: s.name, cents: s.finalCents ?? 0, who: s.leaderName ?? 'bidder' }));
-  const ticker = sold.map((s) => ({ name: s.name, price: usd(s.finalCents ?? 0), who: s.leaderName ?? 'a bidder' }));
-
-  const initial: LiveState = {
-    showId: live ? live.id : null, slug: live?.slug ?? null, live: !!live, viewers: 0, skew: 0,
-    item: onBlock ? { id: String(onBlock._id), name: onBlock.name, spotKey: onBlock.spotKey, status: onBlock.status, currentCents: onBlock.currentCents, minNextCents: null, leaderName: onBlock.leaderName, endsAt: onBlock.endsAt.getTime(), bidCount: onBlock.bidCount } : null,
-    bids: [], sold: Object.fromEntries(board.filter((b) => b.state === 'sold').map((b) => [b.key, b.cents])),
-  };
-
-  const thisWeek = shows.filter((s) => s.startsAt.getTime() < now + 7 * 864e5).length;
-  const stats = home.stats.map((s) => (s.value === 'live' ? { ...s, idle: { value: String(thisWeek), label: thisWeek === 1 ? 'show on this week' : 'shows on this week' } } : s));
-
-  const singles: SingleCard[] = listings.slice(0, 12).map((l) => ({ id: String(l._id), slug: l.slug, title: l.title, sport: l.sport, grade: l.grade, price: usd(l.priceCents, { cents: false }), img: l.photos?.[0] ?? null, art: l.art }));
-  const sports = home.singlesSports.filter((s) => s === 'All' || listings.some((l) => l.sport === s));
-  const lockCode = (draw?.commitment ?? '7f3a9c21e84b06d5f2a17c93be4d0a68').slice(0, 32);
   const liveHref = live ? `/live/${live.slug}` : next ? `/show/${next.slug}` : '/#upnext';
+  const img = (i: number) => demo.images[i % Math.max(1, demo.images.length)];
+  const realShow = (i: number) => shows[i] ? (shows[i].status === 'live' ? `/live/${shows[i].slug}` : `/show/${shows[i].slug}`) : liveHref;
+  const findListing = (title: string) => listings.find((l) => l.title.toLowerCase() === title.toLowerCase()) ?? listings.find((l) => title.toLowerCase().includes(l.title.toLowerCase().split(' ').slice(0, 4).join(' ')));
+  const singles: SingleCard[] = demo.singles.map((x) => { const l = findListing(x.title); return { id: l ? String(l._id) : null, slug: l?.slug ?? null, title: x.title, sport: x.sport, grade: x.grade, price: x.price, img: img(x.img), art: '' }; });
+  const sports = home.singlesSports.filter((sp) => sp === 'All' || demo.singles.some((x) => x.sport === sp));
+  const initial: LiveState = { showId: null, slug: null, live: false, viewers: 0, skew: 0, item: null, bids: [], sold: {} };
+  const hosts = (h: string) => h.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
     <Shell active="Live" page="home">
@@ -94,13 +60,11 @@ export default async function Home() {
         {/* Hero */}
         <section className="heroGrid" style={{ ...W, paddingTop: 52, paddingBottom: 44, display: 'grid', gridTemplateColumns: '1fr 1.08fr', gap: 44, alignItems: 'center' }}>
           <div>
-            {next && (
-              <Link href={liveHref} className="up glass" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px 4px 4px', borderRadius: 99, fontSize: 12, fontWeight: 600, maxWidth: '100%' }}>
-                <span className={`bc${live ? ' ring' : ''}`} style={{ background: live ? 'var(--live)' : '#E8C766', color: live ? '#fff' : '#0A1030', fontSize: 12, letterSpacing: '.08em', padding: '1px 8px', borderRadius: 99, flex: 'none' }}>{live ? home.liveBadge : 'Next'}</span>
-                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{live ? `${live.sellerName} is breaking ${live.title}` : `${next.title} · ${showWhen(next.startsAt, next.status)}`}</span>
-                <span style={{ color: 'var(--muted)', flex: 'none' }}><Icon name="right" size={13} /></span>
-              </Link>
-            )}
+            <Link href={liveHref} className="up glass" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px 4px 4px', borderRadius: 99, fontSize: 12, fontWeight: 600, maxWidth: '100%' }}>
+              <span className="bc ring" style={{ background: 'var(--live)', color: '#fff', fontSize: 12, letterSpacing: '.08em', padding: '1px 8px', borderRadius: 99, flex: 'none' }}>{home.liveBadge}</span>
+              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{demo.liveBanner}</span>
+              <span style={{ color: 'var(--muted)', flex: 'none' }}><Icon name="right" size={13} /></span>
+            </Link>
             <h1 className="bc" style={{ margin: '18px 0 0', fontSize: 'clamp(50px,5.4vw,74px)', lineHeight: 0.94 }}>
               <span className="line"><span>{home.heroLine1}</span></span>
               <span className="line"><span className="goldtext" style={{ animation: 'lineUp 1s cubic-bezier(.23,1,.32,1) .12s both, gShift 6s ease-in-out infinite' }}>{home.heroLine2}</span></span>
@@ -109,7 +73,7 @@ export default async function Home() {
             <div className="up d4 heroBtns" style={{ marginTop: 22, maxWidth: 480, display: 'grid', gridTemplateColumns: '1.55fr 1fr', gap: 10 }}>
               <Link href={liveHref} className="btn cta2" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontWeight: 700, fontSize: 15, borderRadius: 999, padding: '0 8px', height: 54, whiteSpace: 'nowrap', color: '#1A1405' }}>
                 <span className="ctaLive" aria-hidden="true"><span className="dot ring" /></span>
-                <span style={{ letterSpacing: '.01em' }}>{live ? home.heroCta : home.heroCtaIdle}</span>
+                <span style={{ letterSpacing: '.01em' }}>{home.heroCta}</span>
                 <span className="ctaGo" aria-hidden="true"><Icon name="arrow" size={16} stroke={2.4} /></span>
               </Link>
               <Link href="/shop" className="btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, whiteSpace: 'nowrap', color: 'var(--ink)', background: 'var(--glass-bg)', border: '1px solid var(--line)', fontWeight: 600, width: '100%', height: 54, padding: '0 24px', fontSize: 15, borderRadius: 999 }}>{home.heroCta2}</Link>
@@ -120,15 +84,15 @@ export default async function Home() {
               ))}
             </div>
           </div>
-          <HeroPlayer show={heroDoc ? { slug: heroDoc.slug, title: heroDoc.title, startsAt: heroDoc.startsAt.getTime(), spots: heroDoc.spots.map((s) => ({ key: s.key, name: s.name })) } : null} photos={heroPhotos} recent={recent} upcoming={shows.map((s) => ({ title: s.title, when: showWhen(s.startsAt, s.status), href: s.status === 'live' ? `/live/${s.slug}` : `/show/${s.slug}` }))} />
+          <HeroDemo images={demo.images} title={demo.stageTitle} teams={demo.teams} bidders={demo.bidders} href={liveHref} />
         </section>
 
         {/* Sold ticker */}
-        {ticker.length > 0 && (
+        {demo.ticker.length > 0 && (
           <div className="glass" style={{ borderLeft: 0, borderRight: 0, borderRadius: 0, overflow: 'hidden', padding: '11px 0', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)', maskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)' }} aria-label="Recently sold">
             <div className="marq" style={{ display: 'flex', width: 'max-content', fontSize: 13 }}>
-              {ticker.concat(ticker).map((t, i) => (
-                <span key={i} aria-hidden={i >= ticker.length || undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 9, padding: '0 22px', whiteSpace: 'nowrap' }}>
+              {demo.ticker.concat(demo.ticker).map((t, i) => (
+                <span key={i} aria-hidden={i >= demo.ticker.length || undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 9, padding: '0 22px', whiteSpace: 'nowrap' }}>
                   <span className="bc" style={{ color: 'var(--teal)', letterSpacing: '.1em', fontSize: 13 }}>Sold</span><b>{t.name}</b>
                   <span className="bc goldtext" style={{ fontSize: 18 }}>{t.price}</span><span style={{ color: 'var(--muted)' }}>to {t.who}</span>
                   <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#E8C766', marginLeft: 14 }} />
@@ -145,64 +109,55 @@ export default async function Home() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Link href="/#upnext" className="lnk" style={{ fontSize: 13 }}>{home.nextLink}</Link></div>
           </div>
           <div style={{ marginTop: 18 }}>
-            {shows.length === 0 ? (
-              <div className="glass" style={{ borderRadius: 16, padding: 24, color: 'var(--muted)' }}>No shows scheduled right now. Check back soon, or shop singles.</div>
-            ) : (
-              <Carousel label="Shows">
-                {shows.map((s, i) => {
-                  const isLive = s.status === 'live';
-                  const a = s.cover ?? photos[(i * 2) % Math.max(1, photos.length)];
-                  const b = photos[(i * 2 + 1) % Math.max(1, photos.length)];
-                  return (
-                    <article key={s.id} className="glass edge card" style={{ flex: '0 0 279px', borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <Link href={isLive ? `/live/${s.slug}` : `/show/${s.slug}`} aria-label={s.title} style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, height: 118, borderRadius: 11, overflow: 'hidden', paddingBottom: 9, background: 'var(--thumb-bg)' }}>
-                        {[a, b].filter(Boolean).map((src, k) => (
-                          <Image key={k} className="tilt" src={src!} alt="" width={56} height={78} sizes="56px" loading="lazy" style={{ width: 56, height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 5, transform: `rotate(${k ? 7 : -7}deg)`, boxShadow: 'var(--thumb-shadow)' }} />
-                        ))}
-                        <span className="bc" style={{ position: 'absolute', left: 8, top: 8, fontSize: 12, letterSpacing: '.06em', padding: '1px 7px', borderRadius: 6, ...(isLive ? { background: 'var(--live)', color: '#fff' } : { background: 'var(--chip-bg)', color: 'var(--gold-ink)', border: '1px solid var(--gold-line3)' }) }}>
-                          {isLive ? 'Live now' : <Countdown at={s.startsAt.getTime()} initial={startsIn(s.startsAt.getTime(), now)} />}
-                        </span>
-                      </Link>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                        <span className="bc" style={{ color: 'var(--teal)', fontSize: 14, letterSpacing: '.05em' }}>{isLive ? 'LIVE NOW' : showWhen(s.startsAt, s.status)}</span>
-                        <span style={{ fontSize: 11, color: 'var(--muted)', border: '1px solid var(--line)', padding: '1px 8px', borderRadius: 99, whiteSpace: 'nowrap' }}>{KIND[s.format] ?? 'Show'}</span>
-                      </div>
-                      <Link href={isLive ? `/live/${s.slug}` : `/show/${s.slug}`} style={{ fontWeight: 600, fontSize: 14, lineHeight: 1.3, minHeight: 36 }}>{s.title}</Link>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 'auto' }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--muted)', minWidth: 0 }}>
-                          <span style={{ width: 24, height: 24, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#0A1030', background: AV[i % AV.length], flex: 'none' }}>{initials(s.sellerName)}</span>
-                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.sellerName}</span>
-                        </span>
-                        {isLive
-                          ? <Link href={`/live/${s.slug}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, padding: '0 10px', height: 32, borderRadius: 9, whiteSpace: 'nowrap', background: 'linear-gradient(135deg,#FFF1B8,#E8C766 40%,#B8912F)', color: '#0A1030' }}><Icon name="bell" size={13} />Join now</Link>
-                          : <Remind showId={s.id} on={reminders.has(s.id)} />}
-                      </div>
-                    </article>
-                  );
-                })}
-              </Carousel>
-            )}
+            <Carousel label="Shows">
+              {demo.shows.map((x, i) => {
+                const isLive = x.startsInSec < 0;
+                const href = realShow(i);
+                return (
+                  <article key={x.title} className="glass edge card" style={{ flex: '0 0 279px', borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <Link href={href} aria-label={x.title} style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 6, height: 118, borderRadius: 11, overflow: 'hidden', paddingBottom: 9, background: 'var(--thumb-bg)' }}>
+                      {[img(i * 2), img(i * 2 + 1)].map((src, k) => (
+                        <Image key={k} className="tilt" src={src} alt="" width={56} height={78} sizes="56px" loading="lazy" style={{ width: 56, height: 'auto', aspectRatio: '5/7', objectFit: 'cover', borderRadius: 5, transform: `rotate(${k ? 7 : -7}deg)`, boxShadow: 'var(--thumb-shadow)' }} />
+                      ))}
+                      <span className="bc" style={{ position: 'absolute', left: 8, top: 8, fontSize: 12, letterSpacing: '.06em', padding: '1px 7px', borderRadius: 6, ...(isLive ? { background: 'var(--live)', color: '#fff' } : { background: 'var(--chip-bg)', color: 'var(--gold-ink)', border: '1px solid var(--gold-line3)' }) }}>
+                        {isLive ? 'Live now' : <Countdown at={now + x.startsInSec * 1000} initial={startsIn(now + x.startsInSec * 1000, now)} />}
+                      </span>
+                    </Link>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <span className="bc" style={{ color: 'var(--teal)', fontSize: 14, letterSpacing: '.05em' }}>{x.when}</span>
+                      <span style={{ fontSize: 11, color: 'var(--muted)', border: '1px solid var(--line)', padding: '1px 8px', borderRadius: 99, whiteSpace: 'nowrap' }}>{x.kind}</span>
+                    </div>
+                    <Link href={href} style={{ fontWeight: 600, fontSize: 14, lineHeight: 1.3, minHeight: 36 }}>{x.title}</Link>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 'auto' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--muted)', minWidth: 0 }}>
+                        <span style={{ width: 24, height: 24, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 700, color: '#0A1030', background: AV[i % AV.length], flex: 'none' }}>{hosts(x.host)}</span>
+                        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.host}</span>
+                      </span>
+                      {isLive
+                        ? <Link href={href} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, padding: '0 10px', height: 32, borderRadius: 9, whiteSpace: 'nowrap', background: 'linear-gradient(135deg,#FFF1B8,#E8C766 40%,#B8912F)', color: '#0A1030' }}><Icon name="bell" size={13} />Join now</Link>
+                        : <DemoRemind on={i === 1} />}
+                    </div>
+                  </article>
+                );
+              })}
+            </Carousel>
           </div>
         </section>
 
         {/* Stats strip */}
         <section style={{ ...W, marginTop: 44 }}>
-          <Stats items={stats} />
+          <StatsDemo watching={demo.watching} items={home.stats} />
         </section>
 
         {/* Spot board */}
-        {board.length > 0 && boardCard && (
-          <section id="spots" className="rv" style={{ ...W, marginTop: 56 }}>
-            <SpotBoard spots={board} href={boardCard.status === 'live' ? `/live/${boardCard.slug}` : `/show/${boardCard.slug}`}
-              label={`${boardCard.status === 'live' ? 'Live now' : showWhen(boardCard.startsAt, boardCard.status)} · ${boardCard.title}`}
-              title={home.boardTitle} text={home.boardText} cta={home.boardCta} />
-          </section>
-        )}
+        <section id="spots" className="rv" style={{ ...W, marginTop: 56 }}>
+          <BoardDemo label={demo.boardLabel} title={home.boardTitle} text={home.boardText} cta={home.boardCta} href={liveHref} />
+        </section>
 
         {/* Fresh singles */}
         {singles.length > 0 && (
           <section className="rv cv" style={{ ...W, marginTop: 56 }}>
-            <Singles cards={singles} sports={sports} eyebrow={home.singlesEyebrow} title={home.singlesTitle} linkLabel={`${home.singlesLink}`} total={singlesTotal} />
+            <Singles cards={singles} sports={sports} eyebrow={home.singlesEyebrow} title={home.singlesTitle} linkLabel={home.singlesLink} total={demo.singlesTotal} />
           </section>
         )}
 
@@ -244,7 +199,7 @@ export default async function Home() {
               </div>
               <b style={{ fontSize: 15 }}>{home.fairCards[0]?.title}</b>
               <span className="desc" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{home.fairCards[0]?.text}</span>
-              <HashType code={lockCode} />
+              <HashType code={demo.lockCode} />
               {draw && home.fairCards[0]?.link && <Link href={`/fair/${String(draw._id)}`} className="lnk" style={{ fontSize: 12.5, marginTop: 'auto' }}>{home.fairCards[0].link} →</Link>}
             </div>
             <div className="glass edge card" style={{ borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -292,7 +247,7 @@ export default async function Home() {
             </div>
             <div style={{ position: 'relative', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link href="/sell" className="btn gold" style={{ ...GOLD_BTN, padding: '0 22px', height: 46 }}>{home.sellCta}</Link>
-              <Link href={user?.sellerId ? '/studio' : '/sell'} className="btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontWeight: 600, fontSize: 13.5, borderRadius: 11, padding: '0 16px', height: 46, border: '1px solid var(--line)', whiteSpace: 'nowrap', color: 'var(--ink)', background: 'var(--glass-bg)' }}>{home.sellCta2}</Link>
+              <Link href="/sell" className="btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontWeight: 600, fontSize: 13.5, borderRadius: 11, padding: '0 16px', height: 46, border: '1px solid var(--line)', whiteSpace: 'nowrap', color: 'var(--ink)', background: 'var(--glass-bg)' }}>{home.sellCta2}</Link>
             </div>
           </div>
         </section>
