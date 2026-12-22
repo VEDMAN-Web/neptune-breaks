@@ -86,3 +86,11 @@
 @media (max-width: 700px) { .nb .teamGrid { grid-template-columns: 1fr 1fr !important; } .nb .showHero > div:first-child { padding: 22px !important; } }
 @media (max-width: 420px) { .nb .teamGrid { grid-template-columns: minmax(0,1fr) !important; } }
 @media (max-width: 900px) { .nb .cartGrid > aside { position: static !important; } }
+
+/* Join page */
+@media (max-width: 900px) {
+  .nb .joinGrid { grid-template-columns: minmax(0,1fr) !important; }
+  .nb .joinArt { min-height: 420px; }
+  .nb .joinForm { padding: 28px 22px !important; }
+}
+@media (max-width: 560px) { .nb .joinBub, .nb .joinFan { display: none; } .nb .joinFeed { width: 100% !important; } .nb .joinArt { min-height: 0; } }

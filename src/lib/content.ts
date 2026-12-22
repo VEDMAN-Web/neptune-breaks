@@ -105,6 +105,14 @@ export const CONTENT_DEFAULTS = {
       { q: 'Who can bid?', a: 'Anyone 18 or older in the US with a saved card. Watching is free for everyone.' },
     ] as QA[],
   },
+  join: {
+    eyebrow: 'Free to join',
+    line1: 'Bid live.',
+    line2: 'Win the card.',
+    perks: ['Watch every show free', 'Reminders before the breaks you pick', 'Charged once per show, one box'],
+    fine: 'By joining you agree to the terms and bidding rules.',
+    ageNote: '18+ only for bidding and buying.',
+  },
   seo: {
     siteUrl: 'https://neptunebreaks.com',
     titleTemplate: '%s | Neptune Breaks',
