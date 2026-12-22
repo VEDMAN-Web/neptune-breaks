@@ -1,0 +1,58 @@
+/* Hand-written additions to the generated v3.css (responsive bits the boards did not need). */
+@media (max-width: 760px) {
+  .nb .ftGrid { grid-template-columns: 1fr 1fr !important; }
+  .nb .ftGrid > :first-child { grid-column: 1 / -1; }
+}
+
+/* Hero card fan: three cards swap places every 3s with CSS only (no script). */
+.nb .fanC { animation: fanCycle 9s cubic-bezier(.65,0,.35,1) infinite; will-change: transform; }
+@keyframes fanCycle {
+  0%, 28%   { transform: rotate(-4deg); z-index: 3; opacity: 1; box-shadow: var(--cardglow); }
+  33%, 61%  { transform: translate(70px,12px) rotate(10deg) scale(.86); z-index: 1; opacity: .85; box-shadow: none; }
+  66%, 94%  { transform: translate(-70px,12px) rotate(-14deg) scale(.86); z-index: 2; opacity: .85; box-shadow: none; }
+  100%      { transform: rotate(-4deg); z-index: 3; opacity: 1; box-shadow: var(--cardglow); }
+}
+/* Gold ring wave under the fan, every 2s. */
+.nb .wvLoop { animation: wvA 2s ease-out infinite; }
+
+/* Phones: side arrows hide (swipe instead), hero and grids stack. */
+@media (max-width: 700px) {
+  .nb .carArrow { display: none !important; }
+}
+
+/* FAQ uses native details/summary: works without JavaScript, one open at a time. */
+.nb details.faq > summary { list-style: none; }
+.nb details.faq > summary::-webkit-details-marker { display: none; }
+.nb details.faq .faqIcon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; flex: none; font-size: 17px; transition: transform .3s, background .3s; background: var(--soft2); color: var(--gold-ink); }
+.nb details.faq[open] .faqIcon { transform: rotate(45deg); background: #E8C766; color: #0A1030; }
+.nb details.faq[open] .faqA { animation: upIn .5s cubic-bezier(.23,1,.32,1) both; }
+
+/* Tablets and phones: the desktop grids stack (layout follows the phone design board). */
+@media (max-width: 980px) {
+  .nb .heroGrid { grid-template-columns: minmax(0,1fr) !important; gap: 28px !important; padding-top: 28px !important; }
+  .nb .boardGrid { grid-template-columns: minmax(0,1fr) !important; }
+  .nb .faqGrid { grid-template-columns: minmax(0,1fr) !important; gap: 18px !important; }
+  .nb .fairGrid { grid-template-columns: minmax(0,1fr) !important; }
+  .nb .sellBand { flex-direction: column; align-items: flex-start !important; }
+}
+@media (max-width: 700px) {
+  .nb .statGrid { grid-template-columns: 1fr 1fr !important; }
+  .nb .statGrid > div:nth-child(3) { border-left: 0 !important; }
+  .nb .statGrid > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .nb .stepsGrid { grid-template-columns: 1fr 1fr !important; row-gap: 26px !important; }
+  .nb .stepsLine { display: none; }
+  .nb .spotGrid { grid-template-columns: repeat(5,1fr) !important; gap: 6px !important; }
+  .nb .boardGrid { padding: 18px !important; }
+  .nb .heroPlayer { height: 360px !important; }
+  .nb .trustRow { flex-wrap: wrap; justify-content: flex-start !important; column-gap: 16px !important; row-gap: 6px !important; }
+  .nb .heroBtns { grid-template-columns: 1fr !important; }
+  .nb .chipRow { overflow-x: auto; max-width: calc(100vw - 40px); scrollbar-width: none; margin-right: 0 !important; }
+  .nb .sellBand { padding: 22px !important; }
+}
+@media (max-width: 420px) {
+  .nb .spotGrid { grid-template-columns: repeat(4,1fr) !important; }
+}
+@media (max-width: 700px) {
+  .nb .hdrSearch { display: none !important; }
+  .nb .hdrSearchBtn { display: grid !important; }
+}

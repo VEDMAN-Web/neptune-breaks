@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { redirect } from 'next/navigation';
 import { Logo } from '@/components/Logo';
 import { Blobs } from '@/components/Blobs';
@@ -29,7 +28,7 @@ export default async function StudioLayout({ children }: { children: React.React
           <Logo />
           <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold tracking-wide text-paper">SELLER STUDIO</span>
           <span className="flex-1 truncate font-semibold">{seller.name}</span>
-          <ThemeToggle />
+
           <Link href={`/seller/${seller.slug}`} className="btn btn-ghost h-10 text-sm">View my shop</Link>
         </header>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start">

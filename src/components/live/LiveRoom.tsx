@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShow, type Ack, type Snapshot } from '@/lib/useShow';
 import { usd } from '@/lib/money';
@@ -83,7 +82,7 @@ export function LiveRoom({ showId, art, cover }: { showId: string; art: string; 
             <span className="num hidden shrink-0 text-sm text-slate sm:inline">· {viewers.toLocaleString('en-US')} watching</span>
           </div>
           {!connected && <span className="text-xs font-semibold text-warn" role="status">Reconnecting…</span>}
-          <ThemeToggle />
+
           {show.canHost && <Link href={`/host/${show.slug}`} className="btn btn-dark h-10 px-4 text-sm">Host console</Link>}
           {me?.profileDone
             ? <Link href="/wins" className="btn btn-ghost h-10 px-4 text-sm">Your wins</Link>

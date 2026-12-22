@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { useEffect, useState } from 'react';
 import { useShow } from '@/lib/useShow';
 import { usd } from '@/lib/money';
@@ -51,7 +50,7 @@ export function HostConsole({ showId }: { showId: string }) {
         <Logo />
         <span className="flex-1 truncate font-semibold">Host console · {show.title}</span>
         <span className="num text-sm text-slate">{viewers} watching</span>
-        <ThemeToggle />
+
         <Link href={`/live/${show.slug}`} className="btn btn-ghost h-10 text-sm">Viewer page</Link>
       </header>
 

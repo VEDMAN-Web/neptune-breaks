@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { Logo } from '@/components/Logo';
 import { Blobs } from '@/components/Blobs';
 import { cols } from '@/lib/db';
@@ -25,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Logo />
           <span className="rounded-full bg-lose px-3 py-1 text-xs font-bold tracking-wide text-white">ADMIN</span>
           <span className="flex-1" />
-          <ThemeToggle />
+
           <Link href="/" className="btn btn-ghost h-10 text-sm">View site</Link>
         </header>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start">

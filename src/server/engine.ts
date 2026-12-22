@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb';
 import type { Server, Socket } from 'socket.io';
 import { applyBid, closeAuction, minNextBid, withinSpendLimit, type BidKind, type ItemState } from './auction/core';
 import { commitmentFor, hashEntries, newSeed, pickWinnerIndex } from './auction/fair';
-import { cols, rules, type Item, type Order, type Show, type User } from '@/lib/db';
+import { cols, oid, rules, type Item, type Order, type Show, type User } from '@/lib/db';
 import { charge } from './payments';
 import { notify } from './notify';
 import { recordPayout } from './seller';
@@ -78,7 +78,11 @@ export class Engine {
     const takenKeys = new Set(sold.map((s) => s.spotKey).filter(Boolean));
     if (item?.status === 'live' && item.spotKey) takenKeys.add(item.spotKey);
     const uid = user ? String(user._id) : null;
+    // The last few accepted bids on the item on the block, newest first, for the "Latest bids" list.
+    const recent = item ? await c.bids.find({ itemId: item._id, accepted: true }).sort({ seq: -1 }).limit(5).toArray() : [];
+    const names = new Map((await c.users.find({ _id: { $in: recent.map((b) => oid(b.userId)).filter((x): x is ObjectId => !!x) } }, { projection: { username: 1 } }).toArray()).map((u) => [String(u._id), u.username ?? 'bidder']));
     return {
+      bids: recent.map((b) => ({ who: names.get(b.userId) ?? 'bidder', cents: b.amountCents, seq: b.seq })),
       serverNow: Date.now(),
       show: show && { id: String(show._id), slug: show.slug, title: show.title, status: show.status, videoUrl: show.videoUrl, spots: show.spots, canHost: canHost(user, show) },
       item: item ? itemView(item) : null,

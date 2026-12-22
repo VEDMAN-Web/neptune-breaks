@@ -1,22 +1,33 @@
 import './globals.css';
+import './v3.css';
+import './v3-app.css';
 import type { Metadata, Viewport } from 'next';
+import { getContent } from '@/lib/content';
+import { indexable, siteUrl } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: { default: 'Neptune Breaks | Live card breaks', template: '%s · Neptune Breaks' },
-  description: 'Watch live card breaks, bid in one tap, and get every win in one box.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [seo, site, base] = await Promise.all([getContent('seo'), getContent('site'), siteUrl()]);
+  return {
+    metadataBase: new URL(base),
+    title: { default: seo.pages.home?.title ?? site.name, template: seo.titleTemplate.includes('%s') ? seo.titleTemplate : `%s | ${site.name}` },
+    description: seo.pages.home?.description ?? site.tagline,
+    applicationName: site.name,
+    robots: indexable() ? undefined : { index: false, follow: false },
+    formatDetection: { telephone: false },
+  };
+}
 export const viewport: Viewport = {
   width: 'device-width', initialScale: 1,
   themeColor: [{ media: '(prefers-color-scheme: light)', color: '#F7F5FF' }, { media: '(prefers-color-scheme: dark)', color: '#060A18' }],
 };
 
-// Sets the saved theme before the first paint, so the page never flashes the wrong one.
-const themeScript = `try{var t=localStorage.getItem('nbTheme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:'light'}catch(e){document.documentElement.dataset.theme='light'}`;
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The admin picks light or dark for the whole site; there is no visitor switch.
+  const { theme } = await getContent('site');
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+    <html lang="en" data-theme={theme === 'dark' ? 'dark' : 'light'} suppressHydrationWarning>
+      {/* Marks that JavaScript runs, so scroll-reveal may hide sections until they come into view. */}
+      <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
       <body className="min-h-screen">{children}</body>
     </html>
   );

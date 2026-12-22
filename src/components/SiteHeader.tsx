@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { currentUser } from '@/lib/auth';
 import { cols } from '@/lib/db';
 import { Logo } from './Logo';
-import { ThemeToggle } from './ThemeToggle';
 
 export async function SiteHeader() {
   const u = await currentUser();
@@ -30,7 +29,7 @@ export async function SiteHeader() {
         <input id="hdr-q" name="q" type="search" placeholder="Player, set, team, year…" className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-slate" />
       </form>
       <div className="flex items-center gap-2">
-        <ThemeToggle />
+
         {u ? (
           <>
             <Link href="/notifications" className={icon} aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
