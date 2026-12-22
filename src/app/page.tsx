@@ -89,7 +89,7 @@ export default async function Home() {
 
         {/* Sold ticker */}
         {demo.ticker.length > 0 && (
-          <div className="glass" style={{ borderLeft: 0, borderRight: 0, borderRadius: 0, overflow: 'hidden', padding: '11px 0', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)', maskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)' }} aria-label="Recently sold">
+          <div data-loop className="glass" style={{ borderLeft: 0, borderRight: 0, borderRadius: 0, overflow: 'hidden', padding: '11px 0', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)', maskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)' }} aria-label="Recently sold">
             <div className="marq" style={{ display: 'flex', width: 'max-content', fontSize: 13 }}>
               {demo.ticker.concat(demo.ticker).map((t, i) => (
                 <span key={i} aria-hidden={i >= demo.ticker.length || undefined} style={{ display: 'inline-flex', alignItems: 'center', gap: 9, padding: '0 22px', whiteSpace: 'nowrap' }}>

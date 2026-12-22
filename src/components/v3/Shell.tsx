@@ -9,7 +9,7 @@ export function Backdrop() {
   return (
     <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
       {STARS.map((s, i) => (
-        <span key={i} className="tw" style={{ position: 'absolute', left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, borderRadius: 9, background: 'var(--star)', animationDelay: `-${s.delay.toFixed(1)}s`, animationDuration: `${s.dur}s` }} />
+        <span key={i} className={i % 3 ? undefined : 'tw'} style={{ opacity: 0.4, position: 'absolute', left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, borderRadius: 9, background: 'var(--star)', animationDelay: `-${s.delay.toFixed(1)}s`, animationDuration: `${s.dur}s` }} />
       ))}
       <div className="aur" style={{ position: 'absolute', top: -240, right: -180, width: 720, height: 720, borderRadius: '50%', background: 'radial-gradient(circle, var(--glow1), transparent 62%)' }} />
       <div className="aur" style={{ position: 'absolute', top: 300, left: -300, width: 660, height: 660, borderRadius: '50%', background: 'radial-gradient(circle, var(--glow2), transparent 60%)', animationDelay: '-8s' }} />

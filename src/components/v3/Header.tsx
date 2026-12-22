@@ -17,7 +17,7 @@ export async function Header({ active }: { active?: string }) {
   if (u?.role === 'admin') nav.push({ label: 'Admin', href: '/admin' });
   const name = u?.username ?? u?.email.split('@')[0] ?? '';
   return (
-    <header style={{ position: 'sticky', top: 0, zIndex: 40, borderBottom: '1px solid var(--line)', background: 'var(--header-bg)', backdropFilter: 'blur(20px) saturate(170%)', WebkitBackdropFilter: 'blur(20px) saturate(170%)' }}>
+    <header style={{ position: 'sticky', top: 0, zIndex: 40, borderBottom: '1px solid var(--line)', background: 'var(--header-bg)', }}>
       <div className="hdrRow" style={{ maxWidth: 1200, margin: '0 auto', paddingLeft: 20, paddingRight: 20, height: 58, display: 'flex', alignItems: 'center', gap: 28 }}>
         <Logo name={site.name} />
         <nav aria-label="Main" className="hdrNav" style={{ display: 'flex', flex: 'none', gap: 22, fontSize: 13.5 }}>

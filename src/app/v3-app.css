@@ -141,3 +141,24 @@
 /* Tab rows scroll sideways on phones without showing a scrollbar. */
 .nb [role=tablist]{overflow-y:hidden !important;scrollbar-width:none}
 .nb [role=tablist]::-webkit-scrollbar{display:none}
+
+/* ---------- Smooth scrolling ----------
+   Rules for every page: no live blur behind panels, no endless animation that repaints
+   (only transform and opacity loop), and loops stop while they are off screen. */
+[data-theme=light] .nb { --glass-bg: rgba(255,255,255,.74); --header-bg: rgba(255,255,255,.97); }
+[data-theme=dark] .nb { --glass-bg: rgba(18,26,58,.72); --header-bg: rgba(7,11,28,.97); }
+.nb .glass { backdrop-filter: none; -webkit-backdrop-filter: none; isolation: isolate; }
+.off, .off *, .off *::before, .off *::after { animation-play-state: paused !important; }
+.nb .aur { will-change: transform; }
+.nb .gold { animation: none; background-size: 100% 100%; }
+.nb .goldtext { animation: none; background-size: 100% 100%; }
+.nb .line .goldtext { animation: gShift 6s ease-in-out infinite; background-size: 200% 200%; }
+.nb .pg-live .sold { animation: soldIn .6s cubic-bezier(.34,1.5,.64,1) both; }
+@keyframes glowO { 0%, 100% { opacity: 0 } 45% { opacity: 1 } }
+@keyframes nowScale { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06) } }
+.nb .ring, .nb .now, .nb .block { position: relative; }
+.nb .ring, .nb .now { animation: none; }
+.nb .block { animation: holoB 2.4s ease-in-out infinite alternate; }
+.nb .pg-live .block.now { animation: nowScale 1.6s ease-in-out infinite; }
+.nb .ring::after, .nb .now::after, .nb .block::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 5px rgba(255,59,92,.26); animation: glowO 1.8s ease-in-out infinite; pointer-events: none; }
+.nb .now::after, .nb .block::after { inset: -1px; box-shadow: 0 0 0 5px rgba(var(--teal-rgb),.3); }

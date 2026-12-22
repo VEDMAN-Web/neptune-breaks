@@ -1,7 +1,7 @@
 'use client';
 import { Children, useCallback, useEffect, useRef, useState } from 'react';
 
-const arrowStyle: React.CSSProperties = { position: 'absolute', zIndex: 3, top: 'calc(50% - 24px)', width: 44, height: 44, backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', boxShadow: 'var(--glass-shadow)' };
+const arrowStyle: React.CSSProperties = { position: 'absolute', zIndex: 3, top: 'calc(50% - 24px)', width: 44, height: 44, boxShadow: 'var(--glass-shadow)' };
 const mask = 'linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)';
 
 /**
