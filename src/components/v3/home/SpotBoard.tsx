@@ -34,7 +34,7 @@ export function SpotBoard({ spots, href, title, text, cta, label }: { spots: Boa
         <p className="desc" style={{ margin: '10px 0 0', color: 'var(--muted)' }}>{text}</p>
         <div style={{ marginTop: 14, display: 'flex', gap: 14, fontSize: 12, color: 'var(--muted)', flexWrap: 'wrap' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'linear-gradient(135deg,#5B45F0,#D1335B 50%,#0A7D70)' }} />Sold</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span className="block" style={{ width: 12, height: 12, borderRadius: 3, animation: 'holoB 2.4s ease-in-out infinite alternate' }} />On the block</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span className="block" style={{ width: 12, height: 12, borderRadius: 3 }} />On the block</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--tile)' }} />Open</span>
         </div>
         <div style={{ marginTop: 18, display: 'flex', alignItems: 'baseline', gap: 8 }}>

@@ -1,4 +1,5 @@
 'use client';
+import { scrolling } from '../scrolling';
 import { useEffect, useRef, useState } from 'react';
 
 /** Runs `tick` once a second, only while the element is on screen and the tab is visible. */
@@ -9,7 +10,7 @@ function useVisibleTick(ref: React.RefObject<HTMLElement | null>) {
     let on = false;
     const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; }, { threshold: 0.2 });
     if (ref.current) io.observe(ref.current);
-    const t = setInterval(() => { if (on && !document.hidden) setS((x) => x + 1); }, 1000);
+    const t = setInterval(() => { if (on && !document.hidden && !scrolling()) setS((x) => x + 1); }, 1000);
     return () => { io.disconnect(); clearInterval(t); };
   }, [ref]);
   return s;

@@ -5,13 +5,14 @@
 }
 
 /* Hero card fan: three cards swap places every 3s with CSS only (no script). */
-.nb .fanC { animation: fanCycle 9s cubic-bezier(.65,0,.35,1) infinite; will-change: transform; }
+.nb .fanC { animation: fanCycle 9s cubic-bezier(.65,0,.35,1) infinite, fanOrder 9s step-end infinite; will-change: transform; box-shadow: 0 16px 30px -16px rgba(40,30,110,.5); }
 @keyframes fanCycle {
-  0%, 28%   { transform: rotate(-4deg); z-index: 3; opacity: 1; box-shadow: var(--cardglow); }
-  33%, 61%  { transform: translate(70px,12px) rotate(10deg) scale(.86); z-index: 1; opacity: .85; box-shadow: none; }
-  66%, 94%  { transform: translate(-70px,12px) rotate(-14deg) scale(.86); z-index: 2; opacity: .85; box-shadow: none; }
-  100%      { transform: rotate(-4deg); z-index: 3; opacity: 1; box-shadow: var(--cardglow); }
+  0%, 28%   { transform: rotate(-4deg); opacity: 1; }
+  33%, 61%  { transform: translate(70px,12px) rotate(10deg) scale(.86); opacity: .85; }
+  66%, 94%  { transform: translate(-70px,12px) rotate(-14deg) scale(.86); opacity: .85; }
+  100%      { transform: rotate(-4deg); opacity: 1; }
 }
+@keyframes fanOrder { 0% { z-index: 3; } 30% { z-index: 1; } 63% { z-index: 2; } 97%, 100% { z-index: 3; } }
 /* Gold ring wave under the fan, every 2s. */
 .nb .wvLoop { animation: wvA 2s ease-out infinite; }
 
@@ -150,13 +151,27 @@
 .nb .aur { will-change: transform; }
 .nb .gold { animation: none; background-size: 100% 100%; }
 .nb .goldtext { animation: none; background-size: 100% 100%; }
-.nb .line .goldtext { animation: gShift 6s ease-in-out infinite; background-size: 200% 200%; }
+/* Shiny headline: a brighter copy of the words fades in and out on top, which the graphics card does alone. */
+.nb .line > .goldtext { animation: lineUp 1s cubic-bezier(.23,1,.32,1) both; }
+.nb .shim { position: relative; }
+.nb .shim::after { content: attr(data-t); position: absolute; inset: 0; background: linear-gradient(115deg,#8A6416 0%,#C79A2E 30%,#EBCB6E 50%,#B8892B 68%,#7E5812 100%); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; animation: glowO 5s ease-in-out infinite; }
+[data-theme=dark] .nb .shim::after { background-image: linear-gradient(115deg,#E8C766 0%,#FFF6D2 45%,#F3D98B 70%,#C49A35 100%); }
+/* Sections keep their real height from the start, so the page never jumps while scrolling. */
+.cv { content-visibility: visible; contain-intrinsic-size: none; }
+/* How it works: the icon turns gold by fading a dark copy in, instead of repainting its colour. */
+.nb .hw { color: var(--muted); }
+.nb .hw0, .nb .hw1, .nb .hw2, .nb .hw3 { animation-name: hwPop; }
+.nb .hw1 { animation-delay: 1.76s; } .nb .hw2 { animation-delay: 3.76s; } .nb .hw3 { animation-delay: 5.76s; }
+@keyframes hwPop { 0%, 12%, 100% { transform: scale(1); } 4% { transform: scale(1.1); } }
+.nb .hw .hwOn { position: absolute; inset: 0; margin: auto; color: #0A1030; animation: 8s cubic-bezier(.23,1,.32,1) infinite; }
+.nb .hw0 .hwOn { animation-name: ho0; } .nb .hw1 .hwOn { animation-name: ho1; } .nb .hw2 .hwOn { animation-name: ho2; } .nb .hw3 .hwOn { animation-name: ho3; }
+.nb .fbSlash { animation-iteration-count: 1; }
 .nb .pg-live .sold { animation: soldIn .6s cubic-bezier(.34,1.5,.64,1) both; }
 @keyframes glowO { 0%, 100% { opacity: 0 } 45% { opacity: 1 } }
 @keyframes nowScale { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06) } }
 .nb .ring, .nb .now, .nb .block { position: relative; }
 .nb .ring, .nb .now { animation: none; }
-.nb .block { animation: holoB 2.4s ease-in-out infinite alternate; }
+.nb .block { animation: none; }
 .nb .pg-live .block.now { animation: nowScale 1.6s ease-in-out infinite; }
 .nb .ring::after, .nb .now::after, .nb .block::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 5px rgba(255,59,92,.26); animation: glowO 1.8s ease-in-out infinite; pointer-events: none; }
 .nb .now::after, .nb .block::after { inset: -1px; box-shadow: 0 0 0 5px rgba(var(--teal-rgb),.3); }
@@ -171,7 +186,6 @@
   .nb .card:hover { transform: none; }
   .nb .btn:hover { transform: none; filter: none; }
   .nb .btn:active { transform: scale(.97); }
-  .cv { content-visibility: visible; }
   .nb .quick, .nb .hoverOnly, .nb .carArrow { display: none !important; }
   .nb .chatReport { opacity: .5; padding: 4px !important; }
   .nb .carView { overflow-x: auto !important; overflow-y: hidden !important; scroll-snap-type: x mandatory; scroll-padding-left: 4px; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: none !important; mask-image: none !important; }

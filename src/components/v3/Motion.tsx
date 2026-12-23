@@ -21,7 +21,7 @@ export function Motion() {
     }
     // Loops only run where they can be seen, so scrolling has nothing extra to draw.
     const loops = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px 0px' }) : null;
-    document.querySelectorAll('.nb main section, .nb main article, .nb main aside, .nb main [data-loop], .nb footer').forEach((e) => loops?.observe(e));
+    document.querySelectorAll('.nb main section, .nb main article, .nb main aside, .nb main [data-loop], .nb .aur, .nb footer').forEach((e) => loops?.observe(e));
     const vis = () => root.classList.toggle('paused', document.hidden);
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;

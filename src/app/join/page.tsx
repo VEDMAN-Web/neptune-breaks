@@ -37,7 +37,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ n
               <div style={EYEBROW}>{copy.eyebrow}</div>
               <h1 className="bc joinH1" style={{ margin: '8px 0 0', fontSize: 50, lineHeight: 0.95 }}>
                 <span className="line"><span>{copy.line1}</span></span>
-                <span className="line"><span className="goldtext" style={{ animationDelay: '.12s' }}>{copy.line2}</span></span>
+                <span className="line"><span className="goldtext shim" data-t={copy.line2} style={{ animationDelay: '.12s' }}>{copy.line2}</span></span>
               </h1>
               <ul style={{ margin: '18px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 9, fontSize: 13.5 }}>
                 {copy.perks.map((p, i) => <li key={p} className={`up d${i + 2}`} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span style={{ color: 'var(--teal)' }}><Icon name="check" /></span>{p}</li>)}

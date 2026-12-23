@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
+import { scrolling } from '../scrolling';
 import { BrandMark } from '@/components/brand/Brand';
 import { EYEBROW, H2, GOLD_BTN } from '../ui';
 
@@ -17,7 +18,7 @@ function useTick(ref: React.RefObject<HTMLElement | null>) {
     let on = true;
     const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; }, { threshold: 0.05 });
     if (ref.current) io.observe(ref.current);
-    const t = setInterval(() => { if (on && !document.hidden) setS((x) => x + 1); }, 1000);
+    const t = setInterval(() => { if (on && !document.hidden && !scrolling()) setS((x) => x + 1); }, 1000);
     return () => { io.disconnect(); clearInterval(t); };
   }, [ref]);
   return s;
@@ -102,7 +103,7 @@ export function HeroDemo({ images, title, teams, bidders, href }: { images: stri
         <div style={{ position: 'relative', width: 48, height: 48, flex: 'none' }} role="timer" aria-label={`${timer} seconds left`}>
           <svg viewBox="0 0 60 60" width="48" height="48" style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
             <circle cx="30" cy="30" r="26" fill="none" stroke="var(--l10)" strokeWidth="4" />
-            <circle cx="30" cy="30" r="26" fill="none" stroke={ringColor} strokeWidth="4" strokeLinecap="round" strokeDasharray="163" strokeDashoffset={Math.round(163 * (1 - timer / 7))} style={{ transition: 'stroke-dashoffset 1s linear, stroke .3s' }} />
+            <circle cx="30" cy="30" r="26" fill="none" stroke={ringColor} strokeWidth="4" strokeLinecap="round" strokeDasharray="163" strokeDashoffset={Math.round(163 * (1 - timer / 7))} style={{ transition: 'stroke-dashoffset .3s ease-out' }} />
           </svg>
           <span className="bc" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 16, color: ringColor }}>0:0{timer}</span>
         </div>
@@ -160,7 +161,7 @@ export function BoardDemo({ label, title, text, cta, href }: { label: string; ti
         <p className="desc" style={{ margin: '10px 0 0', color: 'var(--muted)' }}>{text}</p>
         <div style={{ marginTop: 14, display: 'flex', gap: 14, fontSize: 12, color: 'var(--muted)', flexWrap: 'wrap' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'linear-gradient(135deg,#5B45F0,#D1335B 50%,#0A7D70)' }} />Sold</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span className="block" style={{ width: 12, height: 12, borderRadius: 3, animation: 'holoB 2.4s ease-in-out infinite alternate' }} />On the block</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span className="block" style={{ width: 12, height: 12, borderRadius: 3 }} />On the block</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 12, height: 12, borderRadius: 3, background: 'var(--tile)' }} />Open</span>
         </div>
         <div style={{ marginTop: 18, display: 'flex', alignItems: 'baseline', gap: 8 }}><span className="bc goldtext" style={{ fontSize: 44, lineHeight: 1 }}>{soldN}</span><span style={{ color: 'var(--muted)' }}>of 30 spots sold</span></div>

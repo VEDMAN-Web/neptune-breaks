@@ -1,4 +1,5 @@
 'use client';
+import { scrolling } from '../scrolling';
 import { useEffect, useRef, useState } from 'react';
 import { useLive } from '../live/LiveContext';
 
@@ -26,7 +27,7 @@ function Num({ to, seed }: { to: number; seed: number }) {
     }, { threshold: 0.4 });
     if (el.current) io.observe(el.current);
     // Small roll from a nearby number now and then, so the strip feels alive.
-    timer = window.setInterval(() => { if (visible && !document.hidden) run(Math.max(0, target.current - (target.current > 50 ? 30 : 9))); }, 12000 + seed * 1500);
+    timer = window.setInterval(() => { if (visible && !document.hidden && !scrolling()) run(Math.max(0, target.current - (target.current > 50 ? 30 : 9))); }, 12000 + seed * 1500);
     return () => { io.disconnect(); clearInterval(timer); cancelAnimationFrame(raf); };
   }, [seed]);
   useEffect(() => { setV(to); }, [to]);

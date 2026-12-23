@@ -67,7 +67,7 @@ export default async function Home() {
             </Link>
             <h1 className="bc heroH1" style={{ margin: '18px 0 0', fontSize: 'clamp(50px,5.4vw,74px)', lineHeight: 0.94 }}>
               <span className="line"><span>{home.heroLine1}</span></span>
-              <span className="line"><span className="goldtext" style={{ animation: 'lineUp 1s cubic-bezier(.23,1,.32,1) .12s both, gShift 6s ease-in-out infinite' }}>{home.heroLine2}</span></span>
+              <span className="line"><span className="goldtext shim" data-t={home.heroLine2} style={{ animationDelay: '.12s' }}>{home.heroLine2}</span></span>
             </h1>
             <p className="up d3" style={{ margin: '16px 0 0', maxWidth: 480, fontSize: 15, color: 'var(--muted)', hyphens: 'manual', WebkitHyphens: 'manual' }}>{home.heroText}</p>
             <div className="up d4 heroBtns" style={{ marginTop: 22, maxWidth: 480, display: 'grid', gridTemplateColumns: '1.55fr 1fr', gap: 10 }}>
@@ -171,7 +171,7 @@ export default async function Home() {
             <div aria-hidden="true" className="stepsLine" style={{ position: 'absolute', left: '12.5%', right: '12.5%', top: 30, height: 2, background: 'var(--line)' }}><div className="howFill" style={{ height: '100%', background: 'linear-gradient(90deg,var(--teal),#E8C766)' }} /></div>
             {home.steps.map((st, i) => (
               <div key={i} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-                <span className={`hw hw${i % 4}`}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{STEP_ICONS[i % 4]}</svg></span>
+                <span className={`hw hw${i % 4}`}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{STEP_ICONS[i % 4]}</svg><svg className="hwOn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{STEP_ICONS[i % 4]}</svg></span>
                 <span className="bc" style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '.1em' }}>Step {String(i + 1).padStart(2, '0')}</span>
                 <b style={{ fontSize: 15 }}>{st.title}</b>
                 <span className="desc" style={{ maxWidth: 220, fontSize: 12.5, color: 'var(--muted)' }}>{st.text}</span>

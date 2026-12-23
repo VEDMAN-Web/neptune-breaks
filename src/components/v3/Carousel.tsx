@@ -1,4 +1,5 @@
 'use client';
+import { scrolling } from './scrolling';
 import { Children, useCallback, useEffect, useRef, useState } from 'react';
 
 const arrowStyle: React.CSSProperties = { position: 'absolute', zIndex: 3, top: 'calc(50% - 24px)', width: 44, height: 44, boxShadow: 'var(--glass-shadow)' };
@@ -51,7 +52,7 @@ export function Carousel({ children, label, gap = 14, every = 4000, padding = '8
 
   useEffect(() => {
     if (!max || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => { const n = now.current; if (!hold.current && seen.current && !document.hidden) slide(n.i >= n.max ? 0 : n.i + 1, n.step); }, every);
+    const t = setInterval(() => { const n = now.current; if (!hold.current && seen.current && !document.hidden && !scrolling()) slide(n.i >= n.max ? 0 : n.i + 1, n.step); }, every);
     return () => clearInterval(t);
   }, [max, every, slide]);
 
