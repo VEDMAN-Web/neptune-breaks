@@ -39,7 +39,7 @@ export function JsonLd({ data }: { data: object | object[] }) {
 const base = () => (process.env.SITE_URL || 'https://neptunebreaks.com').replace(/\/$/, '');
 
 export const orgLd = (site: Content['site']) => ({
-  '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: base(), logo: `${base()}/icon.svg`,
+  '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: base(), logo: `${base()}/brand/icon-512.png`,
   email: site.contactEmail || undefined, sameAs: site.social.map((s) => s.href).filter((h) => h.startsWith('http')),
 });
 export const siteLd = (site: Content['site']) => ({
@@ -71,5 +71,5 @@ export const itemListLd = (items: { name: string; path: string }[]) => ({
 });
 export const articleLd = (a: { title: string; description: string; path: string; image: string }, site: Content['site']) => ({
   '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, image: [`${base()}${a.image}`], mainEntityOfPage: `${base()}${a.path}`,
-  author: { '@type': 'Organization', name: site.name, url: base() }, publisher: { '@type': 'Organization', name: site.name, url: base(), logo: `${base()}/icon.svg` },
+  author: { '@type': 'Organization', name: site.name, url: base() }, publisher: { '@type': 'Organization', name: site.name, url: base(), logo: `${base()}/brand/icon-512.png` },
 });

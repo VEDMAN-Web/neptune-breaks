@@ -8,6 +8,7 @@ import { getContent } from '@/lib/content';
 import { pageMeta } from '@/lib/seo';
 import { Shell } from '@/components/v3/Shell';
 import { Icon } from '@/components/v3/Icon';
+import { BrandMark } from '@/components/brand/Brand';
 import { JoinForm } from '@/components/v3/join/JoinForm';
 import { W, EYEBROW } from '@/components/v3/ui';
 
@@ -32,6 +33,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ n
         <div className="glass edge up joinGrid" style={{ borderRadius: 24, overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: 560 }}>
           <div className="joinArt" style={{ position: 'relative', background: 'var(--player-bg)', padding: 36, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', overflow: 'hidden', gap: 24 }}>
             <div style={{ position: 'relative', zIndex: 2 }}>
+              <BrandMark height={62} style={{ marginBottom: 16 }} />
               <div style={EYEBROW}>{copy.eyebrow}</div>
               <h1 className="bc joinH1" style={{ margin: '8px 0 0', fontSize: 50, lineHeight: 0.95 }}>
                 <span className="line"><span>{copy.line1}</span></span>

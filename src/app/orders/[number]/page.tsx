@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { BrandLogo } from '@/components/brand/Brand';
 import { Shell } from '@/components/v3/Shell';
 import { ReportProblem } from '@/components/account/ReportProblem';
 import { ReceivedButton } from '@/components/account/Actions';
@@ -54,6 +55,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
         {o.shipsWith && <p className="rounded-[18px] bg-teal-soft p-4 text-sm font-semibold text-teal-ink">This ships in the same box as your show wins, so shipping was free.</p>}
 
         <section className="glass rounded-[22px] p-5">
+          <BrandLogo height={42} className="mb-2" />
           <ul className="divide-y divide-ink/5">
             {o.lines.map((l) => (
               <li key={String(l.itemId)} className="flex items-center gap-4 py-3">

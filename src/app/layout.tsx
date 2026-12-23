@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: site.name,
     robots: indexable() ? undefined : { index: false, follow: false },
     formatDetection: { telephone: false },
+    appleWebApp: { title: site.name },
   };
 }
 export async function generateViewport(): Promise<Viewport> {

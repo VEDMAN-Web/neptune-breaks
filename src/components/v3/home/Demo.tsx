@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
+import { BrandMark } from '@/components/brand/Brand';
 import { EYEBROW, H2, GOLD_BTN } from '../ui';
 
 /**
@@ -51,7 +52,7 @@ export function HeroDemo({ images, title, teams, bidders, href }: { images: stri
           <span className="bc ring" style={{ background: 'var(--live)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 13, letterSpacing: '.08em' }}>Live</span>
           <span className="glass" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '2px 9px', borderRadius: 6, fontSize: 12 }}><Icon name="eye" size={13} /><span className="num" suppressHydrationWarning>{live.toLocaleString('en-US')}</span> watching</span>
         </div>
-        <span className="glass hideSm" style={{ padding: '2px 9px', borderRadius: 6, fontSize: 12 }}>{title}</span>
+        <span className="glass" style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '3px 9px', borderRadius: 6, fontSize: 12 }}><BrandMark height={18} /><span className="hideSm">{title}</span></span>
       </div>
       <div style={{ position: 'relative', zIndex: 2, flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 12 }}>
         <div className="stage" style={{ position: 'relative' }}>

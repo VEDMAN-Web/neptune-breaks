@@ -19,7 +19,7 @@ export async function sendCode(email: string): Promise<string> {
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
   await c.codes.deleteMany({ email });
   await c.codes.insertOne({ email, hash: sha(email + ':' + code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000), tries: 0 });
-  await sendEmail(email, `Your Neptune Breaks code is ${code}`, `Your sign-in code is ${code}. It works for ${CODE_MINUTES} minutes.`);
+  await sendEmail(email, `Your Neptune Breaks code is ${code}`, `Your sign-in code is ${code}. It works for ${CODE_MINUTES} minutes.`, code);
   return code;
 }
 

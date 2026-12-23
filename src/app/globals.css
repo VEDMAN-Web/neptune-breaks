@@ -44,6 +44,7 @@
   --nb-glow1: rgba(190,172,255,.5); --nb-glow2: rgba(255,206,184,.55); --nb-glow3: rgba(170,236,214,.5); --nb-star: #B9A6FF;
   --nb-stage: radial-gradient(ellipse at 50% 30%,#FFFFFF 0%,#EDE7FF 45%,#DCD1FF 75%,#FFE3D3 100%);
   --nb-hover: 0 26px 50px -28px rgba(76,60,170,.45), 0 0 0 1px rgba(184,137,43,.3);
+  --lg-n: #0E1540; --lg-f: #2F42A6; --lg-g: #E3BD58; --lg-h: #AD8025; --lg-t: #0E1540; --lg-b: #8A6416;
   --nb-focus: #5B45F0; --nb-dim: rgba(22,23,58,.38);
 }
 [data-theme=dark] {
@@ -63,6 +64,8 @@
   --nb-hover: 0 26px 50px -26px rgba(0,0,0,.8), 0 0 0 1px rgba(232,199,102,.25);
   --nb-focus: #F3D98B; --nb-dim: rgba(2,4,12,.66);
 }
+/* Logo colours for dark backgrounds: the dark theme, and dark pictures such as the live stage in either theme. */
+[data-theme=dark], .onDark { --lg-n: #FFFFFF; --lg-f: #B9C4F5; --lg-g: #EBCB6E; --lg-h: #B98C2C; --lg-t: #FFFFFF; --lg-b: #EBCB6E; }
 
 @layer base {
 html { background: var(--color-ground); color: var(--color-ink); -webkit-font-smoothing: antialiased; }

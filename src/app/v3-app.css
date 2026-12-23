@@ -208,7 +208,7 @@
   .nb .hdrRow > div:last-child { gap: 7px !important; }
   .nb .hdrRow .btn:not(.gold) { width: 38px !important; height: 38px !important; }
   .nb .hdrRow .btn.gold { height: 38px !important; }
-  .nb .hdrRow .logoText { font-size: 18.5px !important; }
+  .nb .stageLogo { height: 26px; width: auto; }
   /* Straight left edges on narrow screens: justified lines leave wide gaps between words here. */
   .nb p, .nb .desc { text-align: left; text-wrap: wrap; }
   .nb .stepsGrid .desc { text-align: center; }
@@ -242,8 +242,11 @@
   .nb .cardThumbs { left: 50% !important; top: auto !important; bottom: 12px; transform: translateX(-50%) !important; flex-direction: row !important; }
 }
 /* The Shop tab has search, so small phones give that room to the logo. */
-@media (max-width: 399px) { .nb .hdrRow .hdrSearchBtn { display: none !important; } }
-@media (max-width: 345px) { .nb .hdrRow .logoText { font-size: 14.5px !important; } }
+@media (max-width: 359px) { .nb .hdrRow .hdrSearchBtn { display: none !important; } }
+/* Logo while a live show connects. */
+.nb .brandLoad { animation: brandLoad 1.6s ease-in-out infinite; }
+@keyframes brandLoad { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .nb .brandLoad { animation: none; } }
 @media (max-width: 760px) {
   [data-theme=light] .nb { --header-bg: #FFFFFF; }
   [data-theme=dark] .nb { --header-bg: #070B1C; }

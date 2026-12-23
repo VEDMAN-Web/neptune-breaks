@@ -7,6 +7,7 @@ import { usd } from '@/lib/money';
 import { WatchVideo } from '@/components/live/Video';
 import { JoinForm } from '../join/JoinForm';
 import { Icon } from '../Icon';
+import { BrandLogo, BrandMark } from '@/components/brand/Brand';
 
 const HUES = [['#5B45F0', '#3420C4'], ['#0A7D70', '#065A51'], ['#C93A30', '#8E1F18'], ['#2F6FE0', '#1A4FA0'], ['#B8329A', '#7E1A68'], ['#C2570F', '#8A3F0C'], ['#1B7F45', '#0F5E33'], ['#4F46E5', '#2A2290'], ['#D1335B', '#8E1530'], ['#0E7490', '#0A4F63']];
 const DOTS = ['#F3D98B', '#34D8C8', '#B9A6FF', '#FFB3C7', '#9EF0E4'];
@@ -68,7 +69,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
     <div className="liveGrid" style={{ maxWidth: 1240, margin: '0 auto', padding: '14px 20px 24px', display: 'grid', gridTemplateColumns: '232px 1fr 300px', gap: 14 }}>
       <div className="glass hideSm" style={{ borderRadius: 16, height: 560 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-        <div role="status" style={{ aspectRatio: '16/9', borderRadius: 18, display: 'grid', placeItems: 'center', color: '#fff', background: 'radial-gradient(ellipse at 50% 30%,#1E2E66 0%,#0B1230 55%,#050817 100%)' }}>{connected ? 'Loading the show…' : 'Connecting…'}</div>
+        <div role="status" className="onDark" style={{ aspectRatio: '16/9', borderRadius: 18, display: 'grid', placeItems: 'center', color: '#fff', background: 'radial-gradient(ellipse at 50% 30%,#1E2E66 0%,#0B1230 55%,#050817 100%)' }}><div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}><BrandMark height={74} className="brandLoad" />{connected ? 'Loading the show…' : 'Connecting…'}</div></div>
         <div className="glass" style={{ borderRadius: 18, height: 230 }} />
       </div>
       <div className="glass hideSm" style={{ borderRadius: 16, height: 560 }} />
@@ -132,7 +133,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
         )}
 
         <main style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <div className="up d1" style={{ position: 'relative', aspectRatio: '16/9', borderRadius: 18, overflow: 'hidden', background: 'radial-gradient(ellipse at 50% 30%,#1E2E66 0%,#0B1230 55%,#050817 100%)', boxShadow: 'var(--player-shadow)' }}>
+          <div className="up d1 onDark" style={{ position: 'relative', aspectRatio: '16/9', borderRadius: 18, overflow: 'hidden', background: 'radial-gradient(ellipse at 50% 30%,#1E2E66 0%,#0B1230 55%,#050817 100%)', boxShadow: 'var(--player-shadow)' }}>
             {!videoOn && (
               <>
                 <div aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '-10%', width: 340, height: '120%', transform: 'translateX(-50%)', clipPath: 'polygon(40% 0,60% 0,100% 100%,0 100%)', background: 'linear-gradient(180deg,rgba(158,240,228,.2),transparent 70%)' }} />
@@ -161,6 +162,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
             </div>
             {show.canHost && <Link href={`/host/${slug}`} className="hostLink" style={{ position: 'absolute', right: 12, top: 12, zIndex: 3, background: 'rgba(6,10,24,.6)', color: '#fff', padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600 }}>Host console</Link>}
             {videoSetUp && !videoOn && show.status === 'live' && <span style={{ position: 'absolute', left: 12, top: 44, zIndex: 3, background: 'rgba(6,10,24,.6)', color: '#fff', padding: '2px 9px', borderRadius: 6, fontSize: 12 }}>Waiting for the host&apos;s camera</span>}
+            {show.status === 'live' && <BrandLogo height={36} className="stageLogo" style={{ position: 'absolute', right: 14, bottom: 12, zIndex: 2, opacity: .85 }} />}
             {toast && (
               <div key={toast.at} className="slideIn" role={toast.kind === 'error' || toast.kind === 'outbid' ? 'alert' : 'status'} style={{ position: 'absolute', zIndex: 3, left: 12, bottom: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: 'rgba(6,10,24,.78)', color: '#fff', fontSize: 12.5, border: `1px solid ${toast.kind === 'error' || toast.kind === 'outbid' ? 'rgba(255,59,92,.6)' : 'rgba(232,199,102,.4)'}` }}>
                 <span style={{ color: toast.kind === 'error' || toast.kind === 'outbid' ? '#FF7A90' : '#E8C766' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></svg></span>{toast.text}
@@ -169,6 +171,7 @@ export function LiveRoomV3({ showId, slug, photos }: { showId: string; slug: str
             {show.status !== 'live' && (
               <div style={{ position: 'absolute', inset: 0, zIndex: 4, display: 'grid', placeItems: 'center', background: 'rgba(6,10,24,.45)', backdropFilter: 'blur(4px)' }}>
                 <div style={{ textAlign: 'center', color: '#fff' }}>
+                  <BrandMark height={64} style={{ margin: '0 auto 12px' }} />
                   <div className="bc" style={{ fontSize: 30 }}>{show.status === 'ended' ? 'This show has ended' : 'The show starts soon'}</div>
                   <Link href={show.status === 'ended' ? '/wins' : `/show/${slug}`} className="lnk" style={{ fontSize: 13 }}>{show.status === 'ended' ? 'See your wins' : 'See the spots'} →</Link>
                 </div>
